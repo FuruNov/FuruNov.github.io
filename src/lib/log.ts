@@ -28,7 +28,7 @@ const all = [...lives, ...fairRows].sort((a, b) => b.date.localeCompare(a.date))
 export const liveYears = [...new Set(all.map((e) => e.date.slice(0, 4)))].map((year) => ({ year, items: all.filter((e) => e.date.startsWith(year)) }));
 
 const favWorks = animeFavorites.reduce((n, w) => n + w.works, 0);
-export const animeFavList = animeFavorites.map((w) => ({ ...w, img: thumb(w.pv), href: watch(w.pv), meta: w.works > 1 ? `${w.season}から ${w.works}\u00a0作品` : w.season }));
+export const animeFavList = animeFavorites.map((w) => ({ ...w, img: thumb(w.pv), href: watch(w.pv), meta: w.season }));
 // 好きな作品に入っている作品は太字にして、一覧の中でも見つけやすくする
 export const seasonRows = animeSeasons.map((s) => ({
   ...s,

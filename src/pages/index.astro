@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Main from '../components/body/Main.astro';
+import { listPosts } from '../lib/posts';
+const posts = (await listPosts()).filter((p) => p.topic === 'research').slice(0, 4);
+---
+<Base title="Takanobu Furuhashi" lang="en" current="about" otherLang={{ href: '/ja/', label: '日本語', code: 'ja' }} footer={false}
+  description="Takanobu Furuhashi, Ph.D. student at Nagoya Institute of Technology, working on structured sparse regularization.">
+  <Main lang="en" posts={posts} />
+</Base>

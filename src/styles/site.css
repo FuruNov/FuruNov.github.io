@@ -1,0 +1,61 @@
+/* 色はモックアップ（design canvas）の t の値をそのまま変数にした */
+:root {
+  --bg: #f9fafb; --surface: #ffffff; --text: #1c2330; --body: #2a3240; --muted: #555e6c;
+  --link: #1e5aa8; --border: #e3e6eb; --slot: #e4e9f0;
+  --faint: rgba(30, 90, 168, 0.16);
+  --tile1: #dbe6f5; --tile2: #e4e1f2; --tile3: #dcefe9;
+  --fairbg: #f1e6d4; --fairtext: #5a4630;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #171c24; --surface: #1f2630; --text: #e6eaf0; --body: #cfd6e0; --muted: #a3adbb;
+  --link: #8fb9f2; --border: #2e3644; --slot: #262e3a;
+  --faint: rgba(143, 185, 242, 0.22);
+  --tile1: #24324a; --tile2: #2b2f45; --tile3: #1f3a3a;
+  --fairbg: #3a3226; --fairtext: #e6d8c0;
+  color-scheme: dark;
+}
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif;
+  line-break: strict; word-break: auto-phrase;
+}
+a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* ログのページ（モックアップの <style> から移した） */
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lg-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; }
+.lg-label { display: flex; flex-direction: column; gap: 4px; }
+.lg-feat { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.lg-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 32px; }
+.lg-year { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px 24px; }
+.lg-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.lg-thumbs-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 12px; }
+/* Publications・ブログ・CV は見出しの列の幅だけが違う */
+.pg-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; }
+.pg-row.wide { grid-template-columns: 140px minmax(0, 1fr); }
+@media (max-width: 600px) {
+  .lg-row, .lg-year, .lg-feat { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lg-label { flex-direction: row; align-items: baseline; gap: 12px; }
+  .lg-cols { grid-template-columns: minmax(0, 1fr); }
+  .lg-thumbs, .lg-thumbs-l { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pg-row, .pg-row.wide { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .pg-glyph { display: none !important; }
+}
+
+/* 記事の本文（Markdown から生成した HTML） */
+.prose { font-size: 17px; line-height: 1.95; color: var(--body); display: flex; flex-direction: column; gap: 1.1em; }
+.prose > * { margin: 0; }
+.prose h2 { margin-top: 16px; font-size: 24px; font-weight: 700; line-height: 1.5; color: var(--text); font-feature-settings: 'palt'; }
+.prose h3 { margin-top: 8px; font-size: 20px; font-weight: 700; line-height: 1.5; color: var(--text); }
+.prose strong { color: var(--text); }
+.prose a { color: var(--link); }
+.prose img { max-width: 100%; height: auto; border-radius: 6px; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose blockquote { margin: 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted); }
+.prose pre { padding: 16px; border-radius: 8px; border: 1px solid var(--border); overflow-x: auto; font-size: 14px; line-height: 1.6; }
+.prose :not(pre) > code { padding: 1px 5px; border-radius: 4px; background: var(--slot); font-size: 0.9em; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.prose table { border-collapse: collapse; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 6px 10px; }
+:root[data-theme='dark'] .astro-code, :root[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }

@@ -1,0 +1,63 @@
+---
+// CV.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
+const props = Astro.props;
+const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+const V = (() => {
+
+const { theme = 'light' } = props;
+const dark = theme === 'dark';
+const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
+const navOf = (cur) => ['About', 'Publications', 'Blog', 'CV'].map((label) => ({ label, style: 'font-size: 16px; text-decoration: none; ' + (label === cur ? 'font-weight: 700; color: ' + t.text : 'color: ' + t.muted) }));
+const S = [
+{ label: 'Education', items: [
+{ when: '2025.04 –', what: 'Ph.D. student, Graduate School of Engineering, Nagoya Institute of Technology', note: 'Yokota Laboratory' },
+{ when: '2025.03', what: 'M.Eng., Nagoya Institute of Technology', note: '' },
+{ when: '2023.03', what: 'B.Eng., Nagoya Institute of Technology', note: '' }
+] },
+{ label: 'Positions', items: [
+{ when: '2026.04 –', what: 'Junior Research Associate, RIKEN Center for Advanced Intelligence Project (AIP)', note: 'Tensor Learning Team' }
+] },
+{ label: 'Internships', items: [
+{ when: '2024.10 – 2024.12', what: 'Research intern, University of Wollongong, Australia', note: '' }
+] },
+{ label: 'Talks', items: [
+{ when: '2026.12', what: 'Signal Processing Symposium 2026', note: 'Oral' },
+{ when: '2024.12', what: 'IEEE International Collaborative Symposium for Informatics', note: '' },
+{ when: '2024.08', what: 'EUSIPCO 2024, Lyon', note: 'Oral' },
+{ when: '2024.08', what: 'MIRU 2024', note: 'Oral' },
+{ when: '2024.06', what: 'IEEE CAI 2024 Workshop on Tensor Models for Machine Learning', note: '' },
+{ when: '2023.10', what: 'IBIS 2023 Workshop', note: '' }
+] }
+].map((s) => ({ ...s, items: s.items.map((it) => ({ ...it, hasNote: !!it.note })) }));
+const variant = props.variant ?? 'label';
+return { t, nav: navOf('CV'), sections: S, byLabel: variant === 'label', byDate: variant === 'date', rows: S.flatMap((s) => [{ head: s.label, isHead: true }, ...s.items.map((it) => ({ ...it, isHead: false }))]) };
+
+})();
+---
+<main style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h1 style="margin: 0; font-size: 32px; font-weight: 700">CV</h1><span style="font-size: 15px; color: var(--muted)">Publications are listed on <a href="/publications/" style="color: var(--link)">their own page</a>.</span></div>
+{truthy(V.byLabel) && (<Fragment>
+{(V.sections ?? []).map((s) => (<Fragment>
+<section class="pg-row wide" style="padding-top: 14px; border-top: 1px solid var(--border)">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.6">{s.label}</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+{(s.items ?? []).map((it) => (<Fragment>
+<li style="display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; font-size: 16px; line-height: 1.55"><span style="flex: 1 1 360px; min-width: 0">{it.what}{truthy(it.hasNote) && (<Fragment><span style="color: var(--muted)">, {it.note}</span></Fragment>)}</span><span style="font-size: 14px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums">{it.when}</span></li>
+</Fragment>))}
+</ul>
+</section>
+</Fragment>))}
+</Fragment>)}
+{truthy(V.byDate) && (<Fragment>
+{(V.sections ?? []).map((s) => (<Fragment>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">{s.label}</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+{(s.items ?? []).map((it) => (<Fragment>
+<li class="pg-row wide" style="padding: 9px 0; border-top: 1px solid var(--border); font-size: 16px; line-height: 1.55"><span style="font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 1px">{it.when}</span><span>{it.what}{truthy(it.hasNote) && (<Fragment><span style="color: var(--muted)">, {it.note}</span></Fragment>)}</span></li>
+</Fragment>))}
+</ul>
+</section>
+</Fragment>))}
+</Fragment>)}
+</main>

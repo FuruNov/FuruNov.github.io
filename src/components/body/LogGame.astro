@@ -1,0 +1,64 @@
+---
+// LogGame.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
+const props = Astro.props;
+const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+const V = (() => {
+
+const { theme = 'light' } = props;
+const dark = theme === 'dark';
+const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
+// 好きなゲーム：PULSE の評価が 4.7 以上（評価の高い順）。PV は公式チャンネルの動画
+const yt = (title, id, meta) => ({ title, meta, img: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, href: `https://www.youtube.com/watch?v=${id}` });
+const favs = [
+yt('ドラゴンクエストIX 星空の守り人', 'XIIFcbElsZo', 'DS、★4.9'), yt('ファイアーエムブレム 風花雪月', '9ZqLpzlaiyo', 'Switch、★4.8'), yt('ドラゴンクエストVII Reimagined', 'H8jNq8T7U1o', 'Switch 2、★4.7'),
+yt('ARMORED CORE VI FIRES OF RUBICON', 'kKO1s-CUZvY', 'PC、★4.7'), yt('Slay the Spire', 'vlX2uG8pZJc', 'PC、★4.7'), yt('モンスターハンターダブルクロス', '5VV5-opm1TE', '★4.7')
+];
+// PULSE のライブラリの「プレイ済」の 1 ページ目（30 本）。年は PULSE の記録、時間は Steam のプレイ時間
+const played = [
+['ドラゴンクエストVII リイマジンド', 'Switch 2', '4.7', '2026.02'], ['ポケモンレジェンズ Z-A', 'Switch 2', '4.5', '2025.11'], ['ファイアーエムブレム 風花雪月', 'Switch', '4.8', '250 時間'],
+['ファイアーエムブレム 万紫千紅', 'Switch 2', '4.3', '2026'], ['シャインポスト Be Your アイドル！', 'Switch 2', '4.5', '2025'], ['開拓サバイバル島 DX', '', '4.3', '2021'],
+['ヴァンパイア・サバイバーズ', '', '4.5', '2022'], ['イナズマイレブンGO2 クロノ・ストーン ライメイ', '3DS', '4.5', '2012'], ['ドラゴンクエストIX 星空の守り人', 'DS', '4.9', '2009'],
+['東方紺珠伝', 'PC', '4.5', '22 時間'], ['ポケットモンスター オメガルビー', '3DS', '4.5', '2014'], ['モンスターハンターダブルクロス', '', '4.7', '2017'],
+['ドラゴンクエストモンスターズ2 イルとルカの不思議なふしぎな鍵', '3DS', '4.5', '2014'], ['妖怪ウォッチ2 本家', '3DS', '4.3', '2014'], ['妖怪ウォッチ2 真打', '3DS', '4.5', '2014'],
+['モンスターハンター4G', '3DS', '4.5', '2014'], ['Factorio', 'PC', '4.5', '76 時間'], ['アンダーテール', 'PC', '4.5', '25 時間'],
+['Ultimate Chicken Horse', 'PC', '4.5', '3 時間'], ['タイタンフォール2', 'PC', '4.1', '6 時間'], ['Celeste', 'PC', '4.5', '21 時間'],
+['桃太郎電鉄 DS: Tokyo & Japan', 'DS', '4.0', '2007'], ['Slay the Spire', 'PC', '4.7', '8 時間'], ['モンスターハンターワールド：アイスボーン', '', '4.3', '2019'],
+['モンスターハンター：ワールド', 'PC', '4.3', '50 時間'], ['エルデンリング', 'PC', '4.5', '33 時間'], ['モンスターハンターライズ：サンブレイク', '', '4.5', '2022'],
+['モンスターハンターライズ', 'PC', '4.3', '142 時間'], ['ブロテト', 'PC', '4.0', '8 時間'], ['アーマード・コア VI ファイアーズ・オブ・ルビコン', 'PC', '4.7', '77 時間']
+].map(([name, platform, rate, when]) => ({ name, platform, rate, when }));
+return { t, favs, played, playedCount: 75, restCount: 75 - played.length };
+
+})();
+---
+<main style="max-width: 960px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 32px) 80px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="/log/" style="font-size: 14px; color: var(--link)">Log</a>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">ゲーム</h1>
+</div>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">好きなゲーム</h2>
+<div class="lg-thumbs-l">
+{(V.favs ?? []).map((w) => (<Fragment>
+<a href={w.href} title={w.title} style="display: flex; flex-direction: column; gap: 5px; color: var(--text); text-decoration: none; min-width: 0">
+<span style="position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)"><img src={w.img} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"><span aria-hidden="true" style="position: absolute; right: 5px; bottom: 5px; width: 18px; height: 13px; border-radius: 3px; background: rgba(0, 0, 0, 0.62); display: flex; align-items: center; justify-content: center"><svg width="7" height="8" viewBox="0 0 7 8"><path d="M0 0 L7 4 L0 8 Z" fill="#fff"></path></svg></span></span>
+<span class="clamp2" style="font-size: 13px; font-weight: 500; line-height: 1.4">{w.title}</span>
+<span style="font-size: 12px; color: var(--muted); line-height: 1.4">{w.meta}</span>
+</a>
+</Fragment>))}
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">遊んだゲーム</h2>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">最後に遊んだ順。★ は PULSE の評価</p>
+<ul class="lg-cols" style="list-style: none; margin: 0; padding: 0">
+{(V.played ?? []).map((g) => (<Fragment>
+<li style="display: grid; grid-template-columns: minmax(0, 1fr) 56px 36px 52px; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--border); font-size: 14px">
+<span style="line-height: 1.45">{g.name}</span>
+<span style="font-size: 12px; color: var(--muted); white-space: nowrap">{g.platform}</span>
+<span style="font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap">★{g.rate}</span>
+<span style="font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right">{g.when}</span>
+</li>
+</Fragment>))}
+</ul>
+</section>
+</main>

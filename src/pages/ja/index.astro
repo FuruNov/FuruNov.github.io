@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import Main from '../../components/body/Main.astro';
+import { listPosts } from '../../lib/posts';
+const posts = (await listPosts()).filter((p) => p.topic === 'research').slice(0, 4);
+---
+<Base title="古橋 敬信" lang="ja" current="about" otherLang={{ href: '/', label: 'English', code: 'en' }} footer={false}
+  description="古橋 敬信（名古屋工業大学 博士後期課程）。構造をもつスパース正則化を研究しています。">
+  <Main lang="ja" posts={posts} />
+</Base>

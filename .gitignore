@@ -1,18 +1,12 @@
-.DS_Store
-.gitignore
 node_modules
-public
-prof
-tsconfig.tsbuildinfo
+dist
+.astro
+.DS_Store
 .obsidian
-.quartz-cache
-private/
-.replit
-replit.nix
 
 # pCloud のマウント（davfs）が作る一時ファイル
 .davfs.tmp*
 
 # 記事を書くための AI 向けの下書き（vault にだけ置く）
-content/memory_bank/
-content/GEMINI.md
+src/content/blog/memory_bank/
+src/content/blog/GEMINI.md

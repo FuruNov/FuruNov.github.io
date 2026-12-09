@@ -1,0 +1,32 @@
+---
+// LogMusic.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
+const props = Astro.props;
+const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+const V = (() => {
+
+const { theme = 'light' } = props;
+const dark = theme === 'dark';
+const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
+const songs = [{"rank":1,"title":"Luna say maybe","artist":"月村手毬","v":"Sq5Dj0U06vQ"},{"rank":2,"title":"Wonder Scale","artist":"倉本千奈","v":"NkC8ahzYm3k"},{"rank":3,"title":"メタモルフォーゼ","artist":"氷渡香名江","v":"Y_I_NOHVwzI"},{"rank":4,"title":"め","artist":"篠澤広","v":"lYafXo-rjU8"},{"rank":5,"title":"一体いつから","artist":"月村手毬","v":"PE_iyDsY5xM"},{"rank":6,"title":"Wildest Flower","artist":"花海咲季","v":"iiiLtE4w2pE"},{"rank":7,"title":"Love & Joy","artist":"紫雲清夏","v":"YzBr_c61TsU"},{"rank":8,"title":"真っ白いページと水彩の主人公","artist":"花海佑芽","v":"zpDB6GzOXq0"},{"rank":9,"title":"慟哭のコンチェルト","artist":"月村手毬、秦谷美鈴","v":"e6myzN0m0z8"},{"rank":10,"title":"お願い！シンデレラ","artist":"CINDERELLA PROJECT","v":"MzliA1YpVEQ"},{"rank":11,"title":"Star!!","artist":"CINDERELLA PROJECT","v":"aZipKaHr994"},{"rank":12,"title":"Shine!!","artist":"CINDERELLA PROJECT","v":"-rKS3acTJ3Y"},{"rank":13,"title":"メサイア","artist":"望月聖","v":"Rpsdj4P9teg"},{"rank":14,"title":"神様は死んだ、って","artist":"斑鳩ルカ","v":"Xo5VNtvFmt8"},{"rank":15,"title":"春日影 (MyGO!!!!! ver.)","artist":"MyGO!!!!!","v":"ZsvJUh03MwI"},{"rank":16,"title":"天球(そら)のMúsica","artist":"Ave Mujica","v":"2Bo-ULStqLo"},{"rank":17,"title":"FIRE BIRD","artist":"Roselia","v":"ac66DA0pDbg"},{"rank":18,"title":"soldier game","artist":"西木野真姫、園田海未、絢瀬絵里","v":"PX8_hCYCTlA"},{"rank":19,"title":"冬がくれた予感","artist":"BiBi","v":"P9_Mds_33o4"},{"rank":20,"title":"ガラスボールリジェクション","artist":"若菜四季","v":"XKv_Hy8wsYg"},{"rank":21,"title":"Fly Me to the Star","artist":"スタァライト九九組","v":"yk9JGpFy0K4"},{"rank":22,"title":"Sweet Surrender","artist":"螢","v":"C6iTxv8CiCw"},{"rank":23,"title":"君よ 気高くあれ","artist":"シユイ","v":"n-fKt6uyQZM"},{"rank":24,"title":"Feel","artist":"羊文学","v":"bVrPoCfMZCE"},{"rank":25,"title":"1000年生きてる","artist":"月ノ美兎（カバー）","v":"pW1zlbBfXec"}].map((s) => ({ ...s, img: `https://i.ytimg.com/vi/${s.v}/mqdefault.jpg`, href: `https://www.youtube.com/watch?v=${s.v}` }));
+return { t, songs };
+
+})();
+---
+<main style="max-width: 960px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 32px) 80px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="/log/" style="font-size: 14px; color: var(--link)">Log</a>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">音楽</h1>
+</div>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">好きな曲</h2><a href="https://music.youtube.com/playlist?list=PLP0brogb4xs4" style="font-size: 14px; color: var(--link)">YouTube Music で聴く</a></div>
+<div class="lg-thumbs-l">
+{(V.songs ?? []).map((w) => (<Fragment>
+<a href={w.href} title={w.title} style="display: flex; flex-direction: column; gap: 5px; color: var(--text); text-decoration: none; min-width: 0">
+<span style="position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)"><img src={w.img} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"><span aria-hidden="true" style="position: absolute; right: 5px; bottom: 5px; width: 18px; height: 13px; border-radius: 3px; background: rgba(0, 0, 0, 0.62); display: flex; align-items: center; justify-content: center"><svg width="7" height="8" viewBox="0 0 7 8"><path d="M0 0 L7 4 L0 8 Z" fill="#fff"></path></svg></span></span>
+<span style="display: flex; gap: 6px; align-items: baseline; min-width: 0"><span style="flex: 0 0 auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums">{w.rank}</span><span class="clamp2" style="font-size: 13px; font-weight: 500; line-height: 1.4">{w.title}</span></span>
+<span style="font-size: 12px; color: var(--muted); line-height: 1.4">{w.artist}</span>
+</a>
+</Fragment>))}
+</div>
+</section>
+</main>

@@ -1,0 +1,220 @@
+---
+// Main.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
+import { publications } from '../../data/publications';
+const props = Astro.props;
+const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+const V = (() => {
+
+const dark = (props.theme ?? 'light') === 'dark';
+// ダークは純黒にせず青みの灰にする。リンクの青は暗い地で読める明るさまで上げる
+const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
+const fonts = {
+plex: "'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif",
+biz: "'Atkinson Hyperlegible Next', 'BIZ UDPGothic', sans-serif",
+serif: "'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif"
+};
+const strong = 'font-weight: 600; color: ' + t.text;
+const plain = 'color: ' + t.muted;
+// 業績は src/data/publications.ts から、featured のものだけを出す
+const pubs = publications.filter((p) => p.featured).map((p) => ({ title: p.title, coauthors: p.authors.replace(/^T\. Furuhashi/, ''), venue: p.kind === 'pre' ? p.venue + ', ' + p.year : p.venue, venueStyle: p.kind === 'pre' ? plain : strong, links: p.links, shape: p.shape }));
+// 記事は pages から渡す（新しい順の先頭 4 本）
+const posts = (props.posts ?? []).map((p, i) => ({ ...p, rule: i === 0 ? 'none' : '1px solid ' + t.border }));
+// 言語ごとの文言。論文のタイトルと掲載先は英語のまま（論文自体が英語のため）
+const lang = props.lang ?? 'en';
+const LS = {
+en: { navAbout: 'About', navPubs: 'Publications', navBlog: 'Blog', otherLang: '日本語', otherLangCode: 'ja', portraitAlt: 'Portrait of Takanobu Furuhashi', name: 'Takanobu Furuhashi', subName: '古橋 敬信', subNameLang: 'ja',
+aff1a: 'Ph.D. student', aff1b: 'Nagoya Institute of Technology', aff1c: 'Yokota Laboratory', aff2a: 'Junior Research Associate', aff2b: 'RIKEN AIP', aff2c: 'Tensor Learning Team',
+about: "I study structured sparse regularization for signal processing and machine learning. Much of my work asks how a model can find out which coefficients should vanish together, and how to keep nonconvex sparse penalties differentiable so that they can be trained with gradient methods. I am also interested in low-rank matrix and tensor factorization.",
+th1: 'Element-wise sparsity', th1n: 'Nonconvex penalties that keep a few coefficients and set the rest to zero.', th2: 'Block sparsity', th2n: 'Penalties for coefficients that vanish in groups, including groups not known in advance.', th3: 'Low-rank approximation', th3n: 'Matrix and tensor factorization.',
+themeLabel: 'Theme: ', pubs: 'Publications', fullList: 'Full list', blog: 'Blog', blogNote: 'Written in Japanese', allPosts: 'All posts', nowBuild: 'Building', nowWatch: 'Watching', nowPlay: 'Playing', offWork: 'Off work', nowBuildV: '[What you are making outside research]', nowWatchV: '[Latest cour from Annict]', nowPlayV: '[Most played recently, from Steam]' },
+ja: { navAbout: 'プロフィール', navPubs: '業績', navBlog: 'ブログ', otherLang: 'English', otherLangCode: 'en', portraitAlt: '古橋 敬信の写真', name: '古橋 敬信', subName: 'Takanobu Furuhashi', subNameLang: 'en',
+aff1a: '博士後期課程', aff1b: '名古屋工業大学', aff1c: '横田研究室', aff2a: '大学院生リサーチアソシエイト', aff2b: '理化学研究所 革新知能統合研究センター（AIP）', aff2c: 'テンソル学習チーム',
+about: '信号処理と機械学習のための、構造をもつスパース正則化を研究しています。どの係数をまとめてゼロにすべきかをモデルが自分で見つける方法と、非凸のスパース罰則を微分できる形に保って勾配法で学習できるようにする方法が、主な研究です。行列やテンソルの低ランク分解にも関心があります。',
+th1: '要素ごとのスパース性', th1n: '少数の係数だけを残し、ほかをゼロにする非凸の罰則。', th2: 'ブロックスパース性', th2n: 'まとまってゼロになる係数のための罰則。まとまりが前もって分からない場合も扱う。', th3: '低ランク近似', th3n: '行列とテンソルの分解。',
+themeLabel: 'テーマ：', pubs: '業績', fullList: 'すべての業績', blog: 'ブログ', blogNote: '', allPosts: 'すべての記事', nowBuild: '作っているもの', nowWatch: '見ているアニメ', nowPlay: '遊んでいるゲーム', offWork: '研究の外', nowBuildV: '［研究の外で作っているもの］', nowWatchV: '［Annict の最新のクール］', nowPlayV: '［Steam で最近いちばん遊んだもの］' }
+};
+const L = LS[lang] ?? LS.en;
+const variant = props.variant ?? 'themes+glyph+now';
+const accent = props.accent ?? ('var(--link)');
+// 図は乱数でなく固定の擬似乱数で作り、表示のたびに形が変わらないようにする
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const blocks = [[1, 4, 2, 9], [3, 7, 14, 19], [0, 3, 23, 31], [5, 8, 33, 36], [2, 6, 40, 46]];
+const matrix = [];
+for (let r = 0; r < 8; r++) for (let c = 0; c < 48; c++) {
+const on = blocks.some(([r0, r1, c0, c1]) => r >= r0 && r < r1 && c >= c0 && c < c1);
+matrix.push('aspect-ratio: 1 / 1; border-radius: 2px; background: ' + (on ? accent : t.border));
+}
+const segs = [[10, 19], [38, 44], [63, 75]];
+const stem = (v, color) => {
+const h = Math.min(46, Math.abs(v) * 44);
+const bar = 'width: 3px; border-radius: 2px; background: ' + color + '; height: ' + h.toFixed(1) + 'px';
+return v >= 0 ? { up: bar, down: 'height: 0' } : { up: 'height: 0', down: bar };
+};
+const truth = Array.from({ length: 96 }, (_, i) => segs.some(([a, b]) => i >= a && i < b) ? (rnd() * 1.6 - 0.8) + (rnd() > 0.5 ? 0.25 : -0.25) : 0);
+const observed = truth.map((v) => stem(v + (rnd() - 0.5) * 0.45, t.muted));
+const recovered = truth.map((v) => stem(v, accent));
+// variant は "mark+glyph" のように + でつないで複数の仕掛けを同時に有効にできる
+const on = new Set(variant.split('+'));
+const portraitStyle = 'width: 180px; height: 180px; border-radius: 50%; object-fit: cover' + (on.has('ring') ? '; box-shadow: 0 0 0 4px ' + t.bg + ', 0 0 0 8px ' + accent : '');
+const cell = (filled, faint) => 'display: block; aspect-ratio: 1 / 1; border-radius: 1px; background: ' + (filled ? accent : faint);
+// 名前の横の目印：6×6 の行列に 0 でない塊が 3 つ。favicon にも同じ形を使う
+const markBlocks = [[0, 2, 0, 2], [2, 4, 2, 5], [4, 6, 5, 6]];
+const markCells = [];
+for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) markCells.push(cell(markBlocks.some(([r0, r1, c0, c1]) => r >= r0 && r < r1 && c >= c0 && c < c1), t.border));
+// 論文ごとの図：その手法が扱うスパース性の形を 20 要素のベクトルで示す
+// 論文と研究テーマの形：どれも 5×12 の小さな行列で描き、構造の種類（type）ごとに塗り方を変える。
+// テーマが増えたら type を 1 つ加える。構造と関係のない研究は type を付けず、形を出さない
+const shade = (a) => 'border-radius: 1px; background: ' + (a <= 0 ? t.border : 'color-mix(in srgb, var(--link) ' + Math.round(a * 100) + '%, transparent)');
+const inRects = (rects, r, c) => rects.some(([r0, r1, c0, c1]) => r >= r0 && r < r1 && c >= c0 && c < c1);
+const makeGlyph = (g) => {
+const out = [];
+for (let r = 0; r < 5; r++) for (let c = 0; c < 12; c++) {
+if (g.type === 'sparse') out.push(shade(g.cells.some(([rr, cc]) => rr === r && cc === c) ? 1 : 0));
+else if (g.type === 'block') out.push(shade(inRects(g.rects, r, c) ? 1 : 0));
+// 低ランク：少数のベクトルの外積の和 u v^T の大きさを濃さにする。縦横の帯が重なった模様になる
+else if (g.type === 'lowrank') out.push(shade(Math.min(1, Math.abs(g.u.reduce((s, uk, k) => s + uk[r] * g.v[k][c], 0)))));
+// テンソル：4 列ずつ 3 枚の断面に分け、断面ごとに同じ低ランクの模様を濃さを変えて描く
+else if (g.type === 'tensor') { const s = Math.floor(c / 4); out.push(c % 4 === 3 && s < 2 ? 'background: transparent' : shade(Math.min(1, Math.abs(g.u[r] * g.v[c % 4]) * [1, 0.7, 0.45][s]))); }
+}
+return out;
+};
+const lowrankU = [[0.9, 0.2, 0.7, 0.1, 0.8]];
+const lowrankV = [[1, 0.3, 0.9, 0.15, 1, 0.5, 0.2, 0.95, 0.35, 0.8, 0.1, 0.6]];
+// 形はテーマごとに 1 つに固定する。同じテーマの論文には同じ形が付くので、形を見ればテーマが分かる
+const shapes = {
+sparse: { name: 'Element-wise sparsity', type: 'sparse', cells: [[0, 2], [1, 7], [2, 4], [3, 10], [4, 1], [4, 8]] },
+block: { name: 'Block sparsity', type: 'block', rects: [[0, 5, 1, 4], [0, 5, 7, 9]] },
+lowrank: { name: 'Low-rank approximation', type: 'lowrank', u: lowrankU, v: lowrankV }
+};
+pubs.forEach((p) => { const g = shapes[p.shape]; p.patternName = g.name; p.glyph = makeGlyph(g); });
+const themes = [
+{ name: L.th1, note: L.th1n, glyph: makeGlyph(shapes.sparse) },
+{ name: L.th2, note: L.th2n, glyph: makeGlyph(shapes.block) },
+{ name: L.th3, note: L.th3n, glyph: makeGlyph(shapes.lowrank) }
+];
+// ヘッダーの背景：0 でない塊だけを薄く描き、0 の要素は描かない。左は消して名前の周りを空ける
+const bgBlocks = [[0, 3, 60, 66], [2, 5, 71, 74], [1, 4, 80, 88], [3, 6, 92, 96], [0, 2, 97, 100], [4, 6, 50, 54]];
+const faintAccent = 'var(--faint)';
+const bgCells = [];
+for (let r = 0; r < 6; r++) for (let c = 0; c < 100; c++) bgCells.push('border-radius: 1px; background: ' + (bgBlocks.some(([r0, r1, c0, c1]) => r >= r0 && r < r1 && c >= c0 && c < c1) ? faintAccent : 'transparent'));
+// ヘッダーの下端の線を 96 区間に分け、0 でない塊の区間だけを色にする。線の太さは 3px のままで、ヘッダーの高さは変わらない
+const ruleBlocks = [[6, 13], [29, 33], [47, 58], [71, 75], [84, 90]];
+const ruleCells = Array.from({ length: 96 }, (_, k) => 'background: ' + (ruleBlocks.some(([a, b]) => k >= a && k < b) ? accent : t.border));
+const headerRule = on.has('rule') ? 'none' : '1px solid ' + t.border;
+// 写真の背後：12×12 の行列の 0 でない塊だけを薄く描く。写真が上に重なるので、見えるのは周りにはみ出た部分だけ
+const haloBlocks = [[0, 3, 7, 12], [3, 7, 0, 3], [8, 12, 9, 12], [10, 12, 2, 6]];
+const haloCells = [];
+for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) haloCells.push('border-radius: 2px; background: ' + (haloBlocks.some(([r0, r1, c0, c1]) => r >= r0 && r < r1 && c >= c0 && c < c1) ? faintAccent : 'transparent'));
+return { L, t, font: fonts[props.jp ?? 'plex'], otherTheme: dark ? 'light' : 'dark', pubs, posts, isMatrix: on.has('matrix'), isSignal: on.has('signal'), isNow: on.has('now'), isMark: on.has('mark'), isBg: on.has('bg'), showGlyph: on.has('glyph'), matrix, observed, recovered, portraitStyle, markCells, bgCells, ruleCells, headerRule, haloCells, isRule: on.has("rule"), isHalo: on.has("halo"), themes, isThemes: on.has("themes") };
+
+})();
+---
+{truthy(V.isMatrix) && (<Fragment>
+<section aria-label="Illustration of a block-sparse matrix" style="background: var(--surface); border-bottom: 1px solid var(--border)">
+<div style="max-width: 1120px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 32px) 32px; display: flex; flex-direction: column; gap: 16px">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); gap: 3px">
+{(V.matrix ?? []).map((c) => (<Fragment><div style={c}></div></Fragment>))}
+</div>
+<p style="margin: 0; font-size: 15px; color: var(--muted); max-width: 720px">Most entries are zero, and the nonzeros come in blocks. Where each block starts and ends is not given in advance; finding it is the problem I work on.</p>
+</div>
+</section>
+</Fragment>)}
+{truthy(V.isSignal) && (<Fragment>
+<section aria-label="Illustration of block-sparse signal recovery" style="background: var(--surface); border-bottom: 1px solid var(--border)">
+<div style="max-width: 1120px; margin: 0 auto; padding: 36px clamp(20px, 5vw, 32px) 28px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 14px; color: var(--muted)">Noisy observation</p>
+<div aria-hidden="true" style="display: flex; gap: 2px; height: 96px">
+{(V.observed ?? []).map((s) => (<Fragment><div style="flex: 1 1 0; display: flex; flex-direction: column"><div style="height: 48px; display: flex; align-items: flex-end; justify-content: center"><div style={s.up}></div></div><div style="height: 48px; display: flex; align-items: flex-start; justify-content: center; border-top: 1px solid var(--border)"><div style={s.down}></div></div></div></Fragment>))}
+</div>
+<p style="margin: 12px 0 0; font-size: 14px; color: var(--muted)">Recovered, block-sparse</p>
+<div aria-hidden="true" style="display: flex; gap: 2px; height: 96px">
+{(V.recovered ?? []).map((s) => (<Fragment><div style="flex: 1 1 0; display: flex; flex-direction: column"><div style="height: 48px; display: flex; align-items: flex-end; justify-content: center"><div style={s.up}></div></div><div style="height: 48px; display: flex; align-items: flex-start; justify-content: center; border-top: 1px solid var(--border)"><div style={s.down}></div></div></div></Fragment>))}
+</div>
+<p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Illustration. The block boundaries are not given to the solver.</p>
+</div>
+</section>
+</Fragment>)}
+<main style="max-width: 1120px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 80px;display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start">
+<aside style="position: relative; flex: 1 1 240px; max-width: 280px; display: flex; flex-direction: column; gap: 20px">
+{truthy(V.isHalo) && (<Fragment><div aria-hidden="true" style="position: absolute; top: -20px; left: -28px; display: grid; grid-template-columns: repeat(12, 14px); grid-auto-rows: 14px; gap: 4px">{(V.haloCells ?? []).map((c) => (<Fragment><div style={c}></div></Fragment>))}</div></Fragment>)}
+<img src="/img/8824379ffbf16cb487e89bf180b3882b.jpg" alt={V.L.portraitAlt} style={`position: relative; ${V.portraitStyle}`}>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15">{V.L.name}</h1>
+<p lang={V.L.subNameLang} style="margin: 0; font-size: 15px; color: var(--muted); font-feature-settings: 'palt'">{V.L.subName}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--muted)">
+<p style="margin: 0"><span style="color: var(--text); font-weight: 500">{V.L.aff1a}</span><br>{V.L.aff1b}<br>{V.L.aff1c}</p>
+<p style="margin: 0"><span style="color: var(--text); font-weight: 500">{V.L.aff2a}</span><br>{V.L.aff2b}<br>{V.L.aff2c}</p>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<li><a href="https://scholar.google.com/citations?user=gvYEpF0AAAAJ" style="color: var(--link)">Google Scholar</a></li>
+<li><a href="https://researchmap.jp/takanobu-furuhashi" style="color: var(--link)">researchmap</a></li>
+<li><a href="https://github.com/FuruNov" style="color: var(--link)">GitHub</a></li>
+<li><a href="https://www.youtube.com/@furu_nov" style="color: var(--link)">YouTube</a></li>
+<li><a href="https://www.linkedin.com/in/%E6%95%AC%E4%BF%A1-%E5%8F%A4%E6%A9%8B-b9633931b" style="color: var(--link)">LinkedIn</a></li>
+<li><a href="https://x.com/furu_nov" style="color: var(--link)">X (@furu_nov)</a></li>
+</ul>
+</aside>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 56px">
+<p style="margin: 0; max-width: 680px; font-size: 18px; line-height: 1.7; color: var(--body)">{V.L.about}</p>
+{truthy(V.isThemes) && (<Fragment>
+<ul style="list-style: none; margin: -24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-width: 680px">
+{(V.themes ?? []).map((th) => (<Fragment>
+<li style="display: flex; gap: 18px; align-items: flex-start">
+<span aria-hidden="true" style="flex: 0 0 auto; margin-top: 4px; display: grid; grid-template-columns: repeat(12, 6px); grid-auto-rows: 6px; gap: 1px">{(th.glyph ?? []).map((c) => (<Fragment><span style={c}></span></Fragment>))}</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--body)"><strong style="color: var(--text); font-weight: 600">{th.name}</strong> <span style="color: var(--muted)">{th.note}</span></p>
+</li>
+</Fragment>))}
+</ul>
+</Fragment>)}
+<section style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: baseline; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{V.L.pubs}</h2>
+<a href="/publications/" style="font-size: 15px; margin-left: auto; color: var(--link)">{V.L.fullList}</a>
+</div>
+{(V.pubs ?? []).map((p) => (<Fragment>
+<article style="display: flex; gap: 20px; align-items: flex-start">
+{truthy(V.showGlyph) && (<Fragment><span role="img" aria-label={`${V.L.themeLabel}${p.patternName}`} style="flex: 0 0 auto; margin-top: 7px; display: grid; grid-template-columns: repeat(12, 6px); grid-auto-rows: 6px; gap: 1px">{(p.glyph ?? []).map((c) => (<Fragment><span style={c}></span></Fragment>))}</span></Fragment>)}
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.45">{p.title}</h3>
+<p style="margin: 0; font-size: 15px; color: var(--muted)"><strong style="color: var(--text)">T. Furuhashi</strong>{p.coauthors}</p>
+<p style="margin: 0; font-size: 15px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><span style={p.venueStyle}>{p.venue}</span>{(p.links ?? []).map((l) => (<Fragment><a href={l.href} style="color: var(--link)">{l.label}</a></Fragment>))}</p>
+</div>
+</article>
+</Fragment>))}
+</section>
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{V.L.blog}</h2>
+{truthy(V.L.blogNote) && (<Fragment><span style="font-size: 15px; color: var(--muted)">{V.L.blogNote}</span></Fragment>)}
+<a href="/blog/" style="font-size: 15px; margin-left: auto; color: var(--link)">{V.L.allPosts}</a>
+</div>
+<ul lang="ja" style="list-style: none; margin: 0; padding: 0; font-size: 16px; line-height: 1.6; background: var(--surface); border: 1px solid var(--border); border-radius: 10px">
+{(V.posts ?? []).map((post) => (<Fragment>
+<li style={`padding: 14px 20px; border-top: ${post.rule}; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline`}><a href={post.href} style="color: var(--text); text-decoration: none; flex: 1 1 320px">{post.title}</a><span style="font-size: 14px; color: var(--muted)">{post.date}</span></li>
+</Fragment>))}
+</ul>
+</section>
+</div>
+</main>
+<footer style="border-top: 1px solid var(--border)">
+<div style="max-width: 1120px; margin: 0 auto; padding: 28px clamp(20px, 5vw, 32px) 44px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 56px; font-size: 15px; color: var(--muted)">
+{truthy(V.isNow) && (<Fragment>
+<dl style="flex: 1 1 420px; margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; font-size: 14px; line-height: 1.6">
+<dt>{V.L.nowBuild}</dt>
+<dd style="margin: 0; color: var(--body)">{V.L.nowBuildV}</dd>
+<dt>{V.L.nowWatch}</dt>
+<dd style="margin: 0; color: var(--body)">{V.L.nowWatchV}</dd>
+<dt>{V.L.nowPlay}</dt>
+<dd style="margin: 0; color: var(--body)">{V.L.nowPlayV}</dd>
+</dl>
+</Fragment>)}
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px">
+<span>{V.L.offWork}</span>
+<a href="/log/" style="color: var(--link)">Log</a>
+<a href="https://x.com/nov_sin_k" style="color: var(--link)">X (@nov_sin_k)</a>
+<a href="https://annict.com/@Nov" style="color: var(--link)">Annict</a>
+</div>
+</div>
+</footer>

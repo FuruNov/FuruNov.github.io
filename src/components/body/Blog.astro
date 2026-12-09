@@ -1,0 +1,36 @@
+---
+// Blog.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
+const props = Astro.props;
+const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+const V = (() => {
+
+const { theme = 'light' } = props;
+const dark = theme === 'dark';
+const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
+const navOf = (cur) => ['About', 'Publications', 'Blog', 'CV'].map((label) => ({ label, style: 'font-size: 16px; text-decoration: none; ' + (label === cur ? 'font-weight: 700; color: ' + t.text : 'color: ' + t.muted) }));
+const posts = (props.posts ?? []).map(({ title, date, tags, topic, href }) => ({ title, href, date, ymd: date.replace(/-/g, '.'), year: date.slice(0, 4), tags: tags.map((name, i) => ({ name, sep: i < tags.length - 1 ? '、' : '' })), topic }));
+const variant = props.variant ?? 'year';
+const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+const groups = variant === 'topic'
+? [['research', 'スパース正則化'], ['dev', '開発メモ']].map(([k, label]) => ({ label, items: sorted.filter((p) => p.topic === k) }))
+: [...new Set(sorted.map((p) => p.year))].map((y) => ({ label: y, items: sorted.filter((p) => p.year === y) }));
+return { t, nav: navOf('Blog'), groups, showTags: variant === 'topic' };
+
+})();
+---
+<main lang="ja" style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 32px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 700">ブログ</h1>
+{(V.groups ?? []).map((g) => (<Fragment>
+<section class="pg-row" style="padding-top: 14px; border-top: 1px solid var(--border)">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.6">{g.label}</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+{(g.items ?? []).map((p) => (<Fragment>
+<li style="display: flex; flex-direction: column; gap: 3px">
+<a href={p.href} style="font-size: 17px; font-weight: 500; line-height: 1.55; color: var(--text); text-decoration: none; font-feature-settings: 'palt'">{p.title}</a>
+<span style="font-size: 14px; color: var(--muted)">{p.ymd}{truthy(V.showTags) && (<Fragment>　{(p.tags ?? []).map((tg) => (<Fragment><a href="#" style="color: var(--link)">{tg.name}</a>{tg.sep}</Fragment>))}</Fragment>)}</span>
+</li>
+</Fragment>))}
+</ul>
+</section>
+</Fragment>))}
+</main>

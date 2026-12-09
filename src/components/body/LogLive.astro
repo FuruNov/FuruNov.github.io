@@ -1,0 +1,59 @@
+---
+// LogLive.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
+const props = Astro.props;
+const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
+const V = (() => {
+
+const { theme = 'light' } = props;
+const dark = theme === 'dark';
+const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
+const lives = [
+{ date: '2026-11-08', title: '学園アイドルマスター LIVE TOUR -標- ファイナル公演 Day2', where: '現地', venue: '', photo: '' },
+{ date: '2026-11-07', title: '学園アイドルマスター LIVE TOUR -標- ファイナル公演 Day1', where: '鑑賞会', venue: '', photo: '/img/a5e437f628c6c59064fbe352ba1c8dcc.jpg', alt: '鑑賞会の机に並べたぬいぐるみ' },
+{ date: '2026-08-23', title: 'モンスターハンターオーケストラコンサート〜狩猟音楽祭2026〜', where: '現地', venue: '東京国際フォーラム ホールA', photo: '' },
+{ date: '2026-08-09', title: 'THE IDOLM@STER 20th Anniversary MORE RE@LITY LIVE IDOL WORLD SUPER FESTIVAL 2026（IWSF 2026）', where: '全日の鑑賞会', venue: '', photo: 'https://i.ytimg.com/vi/iF74hWo_hBI/mqdefault.jpg', alt: '公式の告知映像' },
+{ date: '2026-06-07', title: '学マス 2nd HIF Day2', where: '鑑賞会', venue: '', photo: '/img/eae4cc2fd24edef603cfd9f047664392.jpg', alt: 'ぬいぐるみと公演のマット' },
+{ date: '2026-06-06', title: '学マス 2nd HIF Day1', where: '現地', venue: '横浜アリーナ', photo: '/img/d99cec3cd8b703eb0aa24fc678c7eee3.jpg', alt: '横浜アリーナの外観と公演の大きな看板' },
+{ date: '2026-04-15', title: '東京シティ・フィルのドラゴンクエスト 交響組曲「ドラゴンクエストVII」エデンの戦士たち', where: '現地', venue: '新宿文化センター 大ホール', photo: '' },
+{ date: '2025-08-17', title: 'モンスターハンターオーケストラコンサート〜狩猟音楽祭2025〜', where: '現地', venue: '東京', photo: 'https://i.ytimg.com/vi/c1RoFmjExao/mqdefault.jpg', alt: 'ライブ盤「狩猟音楽祭 オーケストラコンサート 2025」のジャケット' }
+].map((e, i) => {
+const d = new Date(e.date + 'T00:00:00+09:00');
+const tiles = ['var(--tile1)', 'var(--tile2)', 'var(--tile3)'];
+return { ...e, ymd: e.date.replace(/-/g, '.'), md: `${d.getMonth() + 1}.${d.getDate()}`, noPhoto: !e.photo, tile: tiles[i % 3], tileText: 'var(--body)', whereStyle: e.where === '現地' ? `color: ${t.text}; font-weight: 600` : '' };
+});
+const fairs = [
+{ date: '2026-11-15', title: 'GSF04', note: '学園アイドルマスターの同人誌即売会' },
+{ date: '2026-06-27', title: 'GSF03', note: '学園アイドルマスターの同人誌即売会' }
+];
+// 即売会もライブと同じ行の形にそろえ、年ごとに新しい順で混ぜる
+const fairRows = fairs.map((e, i) => { const d = new Date(e.date + 'T00:00:00+09:00'); return { ...e, title: e.title + '（' + e.note + '）', ymd: e.date.replace(/-/g, '.'), md: `${d.getMonth() + 1}.${d.getDate()}`, noPhoto: true, photo: '', tile: 'var(--fairbg)', tileText: 'var(--fairtext)', where: '即売会', whereStyle: 'color: ' + t.muted, venue: '' }; });
+const all = [...lives, ...fairRows].sort((a, b) => b.date.localeCompare(a.date));
+const years = [...new Set(all.map((e) => e.date.slice(0, 4)))].map((year) => ({ year, items: all.filter((e) => e.date.startsWith(year)) }));
+return { t, years, onsite: lives.filter((e) => e.where === '現地').length, viewing: lives.filter((e) => e.where !== '現地').length, fairCount: fairs.length };
+
+})();
+---
+<main style="max-width: 960px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 32px) 80px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="/log/" style="font-size: 14px; color: var(--link)">Log</a>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">ライブ・イベント</h1>
+</div>
+{(V.years ?? []).map((y) => (<Fragment>
+<section class="lg-year">
+<h2 style="margin: 0; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2">{y.year}</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+{(y.items ?? []).map((e) => (<Fragment>
+<li style="display: grid; grid-template-columns: 72px minmax(0, 1fr) max-content; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border)">
+{truthy(e.photo) && (<Fragment><img src={e.photo} alt={e.alt} style="width: 72px; height: 54px; object-fit: cover; border-radius: 4px"></Fragment>)}
+{truthy(e.noPhoto) && (<Fragment><span aria-hidden="true" style={`width: 72px; height: 54px; border-radius: 4px; background: ${e.tile}; color: ${e.tileText}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums`}>{e.md}</span></Fragment>)}
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; color: var(--muted)"><span style="font-variant-numeric: tabular-nums">{e.ymd}</span><span>{e.venue}</span></span>
+<strong style="font-size: 15px; font-weight: 600; line-height: 1.45; font-feature-settings: 'palt'">{e.title}</strong>
+</div>
+<span style={`font-size: 13px; white-space: nowrap; ${e.whereStyle}`}>{e.where}</span>
+</li>
+</Fragment>))}
+</ul>
+</section>
+</Fragment>))}
+</main>

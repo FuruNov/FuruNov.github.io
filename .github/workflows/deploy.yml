@@ -47,6 +47,12 @@ jobs:
           git commit -m "chore(data): YouTube・Annict のデータを更新する"
           git push
       - run: pnpm build
+      # 参照切れ・スマートフォンの幅での横のはみ出し・画像の読み込みを検査し、問題があれば公開しない
+      # （scripts/check-site.mjs）。Chrome は GitHub のランナーに入っているものを使う
+      - name: Check site
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: pnpm check
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "fetch-data": "node scripts/fetch-data.mjs"
+    "fetch-data": "node scripts/fetch-data.mjs",
+    "check": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
@@ -16,5 +17,8 @@
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0"
   },
-  "packageManager": "pnpm@11.27.0"
+  "packageManager": "pnpm@11.27.0",
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
 }

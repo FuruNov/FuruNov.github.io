@@ -42,3 +42,13 @@ Cloudflare のアカウントは Worker の URL を既定で非公開にして�
 ## 旧 URL
 
 Quartz の頃の `/<ファイル名>` と `/tags/<タグ>` は `astro.config.mjs` の `redirects` で新しい URL に転送する。
+
+## 公開の前の検査
+
+`pnpm build` の後に `pnpm check`（`scripts/check-site.mjs`）を実行する。Actions でも公開の前に実行し、問題があれば公開しない。
+
+- サイト内を指す src・href・srcset の参照切れ（本文に HTML の `<img src="assets/...">` を書くと 404 になる。画像は Markdown の書き方で入れる）
+- 全ページを幅 320px と 390px で開いたときの横のはみ出し
+- サイト内の画像の読み込み
+
+手元では Chrome が要る: `CHROME_PATH=$(nix shell nixpkgs#chromium -c which chromium) pnpm check`

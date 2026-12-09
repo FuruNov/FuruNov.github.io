@@ -97,3 +97,5 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-
 .prose iframe { width: 100%; max-width: 500px; height: auto; aspect-ratio: 1 / 1; }
 article h1 { overflow-wrap: anywhere; }
 @media (max-width: 600px) { article h1 { font-size: 26px !important; } }
+/* 参考文献の URL や DOI のような長い語も途中で折り返す。幅 320px で 1〜40px はみ出していた */
+.prose p, .prose li, .prose td, .prose th { overflow-wrap: anywhere; }

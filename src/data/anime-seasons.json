@@ -5,39 +5,57 @@
     "items": [
       {
         "title": "転生した大聖女は、聖女であることをひた隠す",
-        "fav": false
+        "fav": false,
+        "id": 15600,
+        "image": "https://daiseijo-anime.com/core_sys/images/others/ogp.jpg"
       },
       {
         "title": "生徒会にも穴はある！",
-        "fav": false
+        "fav": false,
+        "id": 15941,
+        "image": "https://nama-anaru.com/ogp.jpg"
       },
       {
         "title": "薬屋のひとりごと 第3期",
-        "fav": false
+        "fav": false,
+        "id": 16290,
+        "image": ""
       },
       {
         "title": "ホタルの嫁入り",
-        "fav": false
+        "fav": false,
+        "id": 17026,
+        "image": "https://hotaru-anime.com/assets/og/ogp.jpg"
       },
       {
         "title": "FX戦士くるみちゃん",
-        "fav": false
+        "fav": false,
+        "id": 17053,
+        "image": "https://fxkurumi-info.com/assets/og/ogp2.jpg"
       },
       {
         "title": "凶乱令嬢ニア・リストン 病弱令嬢に転生した神殺しの武人の華麗なる無双録",
-        "fav": false
+        "fav": false,
+        "id": 17077,
+        "image": "https://kyoranreijo-pr.com/wp/wp-content/themes/kyouran_theme/images/ogp.jpg"
       },
       {
         "title": "追放されたチート付与魔術師は気ままなセカンドライフを謳歌する。 ～俺は武器だけじゃなく、あらゆるものに『強化ポイント』を付与できるし、俺の意思でいつでも効果を解除できるけど、残った人たち大丈夫？～",
-        "fav": false
+        "fav": false,
+        "id": 17097,
+        "image": "https://sh-anime.shochiku.co.jp/chiifuyo-anime/common/images/ogp01.jpg"
       },
       {
         "title": "世界最強の魔女、始めました",
-        "fav": false
+        "fav": false,
+        "id": 17539,
+        "image": ""
       },
       {
         "title": "氷の城壁 第2期",
-        "fav": false
+        "fav": false,
+        "id": 17864,
+        "image": "https://korinojoheki-pr.com/wp/wp-content/themes/bda003df6be3/static/ogp.jpg"
       }
     ]
   },
@@ -47,71 +65,105 @@
     "items": [
       {
         "title": "幼女戦記Ⅱ",
-        "fav": false
+        "fav": false,
+        "id": 8632,
+        "image": "http://youjo-senki.jp/og-image.jpg"
       },
       {
         "title": "さよならララ",
-        "fav": false
+        "fav": false,
+        "id": 13010,
+        "image": "https://goodbyelara.com/assets/og/ogp3.jpg"
       },
       {
         "title": "攻殻機動隊 THE GHOST IN THE SHELL",
-        "fav": false
+        "fav": false,
+        "id": 13052,
+        "image": "https://www.theghostintheshell-anime.jp/ogp.jpg"
       },
       {
         "title": "無職転生Ⅲ ～異世界行ったら本気だす～",
-        "fav": true
+        "fav": true,
+        "id": 13582,
+        "image": "https://mushokutensei.jp/wp-content/themes/mushoku_re/img/common/ogpimg.jpg"
       },
       {
         "title": "逃げ上手の若君 第二期",
-        "fav": false
+        "fav": false,
+        "id": 14132,
+        "image": "https://nigewaka.run/ogp.png"
       },
       {
         "title": "きみが死ぬまで恋をしたい",
-        "fav": false
+        "fav": false,
+        "id": 15557,
+        "image": "https://kimishinu-anime.com/assets/og/ogp.jpg?250310"
       },
       {
         "title": "ふつつかな悪女ではございますが ～雛宮蝶鼠とりかえ伝～",
-        "fav": false
+        "fav": false,
+        "id": 15724,
+        "image": "https://futsutsuka.net/assets/og/ogp3.jpg"
       },
       {
         "title": "これ描いて死ね",
-        "fav": false
+        "fav": false,
+        "id": 15751,
+        "image": "https://www.vap.co.jp/korekaite-shine/assets/img/ogimage.jpg"
       },
       {
         "title": "天幕のジャードゥーガル",
-        "fav": false
+        "fav": false,
+        "id": 15881,
+        "image": "https://anime-jaadugar.com/wp-content/themes/jaadugar_v2.3/assets/img/ogp2.png"
       },
       {
         "title": "グロウアップショウ ～ひまわりのサーカス団～",
-        "fav": false
+        "fav": false,
+        "id": 16339,
+        "image": "https://growupshow.com/assets/og/ogp2.jpg"
       },
       {
         "title": "スーパーの裏でヤニ吸うふたり",
-        "fav": false
+        "fav": false,
+        "id": 16391,
+        "image": "https://yanisuu.com/assets/img/ogp.jpg?ver=1.44"
       },
       {
         "title": "バンドリ！ ゆめ∞みた",
-        "fav": false
+        "fav": false,
+        "id": 16519,
+        "image": ""
       },
       {
         "title": "クレバテスⅡ-魔獣の王と偽りの勇者伝承-",
-        "fav": false
+        "fav": false,
+        "id": 16555,
+        "image": "https://clevatess.com/sns9.jpg"
       },
       {
         "title": "君のことが大大大大大好きな100人の彼女 第3期",
-        "fav": false
+        "fav": false,
+        "id": 16658,
+        "image": "https://www.hyakkano.com/assets/images/common/ogp_05-2.jpg"
       },
       {
         "title": "乙女怪獣キャラメリゼ",
-        "fav": false
+        "fav": false,
+        "id": 16910,
+        "image": "https://otomekaiju.com/core_sys/images/others/ogp.jpg"
       },
       {
         "title": "Re:ゼロから始める異世界生活 4th season 奪還編",
-        "fav": false
+        "fav": false,
+        "id": 17197,
+        "image": "http://re-zero-anime.jp/tv/og-image.jpg"
       },
       {
         "title": "正反対な君と僕 第2期",
-        "fav": false
+        "fav": false,
+        "id": 17361,
+        "image": "https://sh-anime.shochiku.co.jp/seihantai_anime/common3/images/2nd_season/03fk3tfl2u/0608_jp.png"
       }
     ]
   },
@@ -121,51 +173,75 @@
     "items": [
       {
         "title": "とんがり帽子のアトリエ",
-        "fav": false
+        "fav": false,
+        "id": 9521,
+        "image": "https://tongari-anime.com/ogp3.jpg?v=1.2"
       },
       {
         "title": "転生したらスライムだった件 第4期",
-        "fav": false
+        "fav": false,
+        "id": 14066,
+        "image": "https://www.ten-sura.com/4GfGdAp7/wp-content/themes/tensura_portal/assets/images/ogp.jpg"
       },
       {
         "title": "杖と剣のウィストリア Season2",
-        "fav": false
+        "fav": false,
+        "id": 14074,
+        "image": "https://wistoria-anime.com/assets/og/ogp7.jpg"
       },
       {
         "title": "氷の城壁",
-        "fav": false
+        "fav": false,
+        "id": 15216,
+        "image": "https://korinojoheki-pr.com/wp/wp-content/themes/bda003df6be3/static/ogp.jpg"
       },
       {
         "title": "上伊那ぼたん、酔へる姿は百合の花",
-        "fav": false
+        "fav": false,
+        "id": 15658,
+        "image": "https://kamiina-botan.com/ogp3.png"
       },
       {
         "title": "Re:ゼロから始める異世界生活 4th season 喪失編",
-        "fav": false
+        "fav": false,
+        "id": 15787,
+        "image": "http://re-zero-anime.jp/tv/og-image.jpg"
       },
       {
         "title": "自称悪役令嬢な婚約者の観察記録。",
-        "fav": false
+        "fav": false,
+        "id": 16024,
+        "image": "https://jisho-akuyaku-anime.jp/assets/img/ogp.jpg?ver=1.09"
       },
       {
         "title": "黄泉のツガイ",
-        "fav": false
+        "fav": false,
+        "id": 16299,
+        "image": "https://yominotsugai.com/assets/siteinfo/og_image.jpg"
       },
       {
         "title": "あかね噺",
-        "fav": false
+        "fav": false,
+        "id": 16424,
+        "image": "https://akane-banashi.com/assets/og/ogp3.jpg"
       },
       {
         "title": "Dr.STONE SCIENCE FUTURE 第3クール",
-        "fav": false
+        "fav": false,
+        "id": 16581,
+        "image": ""
       },
       {
         "title": "マリッジトキシン",
-        "fav": false
+        "fav": false,
+        "id": 16596,
+        "image": "https://marriagetoxin-anime.com/img/ogp-1_jp.jpg"
       },
       {
         "title": "日本三國",
-        "fav": false
+        "fav": false,
+        "id": 17074,
+        "image": "https://www.nipponsangoku.com/assets/og/ogp.jpg"
       }
     ]
   },
@@ -175,79 +251,117 @@
     "items": [
       {
         "title": "名探偵プリキュア！",
-        "fav": false
+        "fav": false,
+        "id": 16745,
+        "image": "https://www.toei-anim.co.jp/tv/precure/ogp.jpg"
       },
       {
         "title": "ゴールデンカムイ 最終章",
-        "fav": false
+        "fav": false,
+        "id": 10971,
+        "image": "https://www.kamuy-anime.com/core_sys/images/others/ogp.png"
       },
       {
         "title": "地獄楽 第二期",
-        "fav": false
+        "fav": false,
+        "id": 10982,
+        "image": "https://www.jigokuraku.com/ogp4.jpg"
       },
       {
         "title": "Fate/strange Fake",
-        "fav": true
+        "fav": true,
+        "id": 10985,
+        "image": "https://fate-strange-fake.com/assets/siteinfo/og_image.jpg"
       },
       {
         "title": "勇者刑に処す 懲罰勇者9004隊刑務記録",
-        "fav": false
+        "fav": false,
+        "id": 11036,
+        "image": "https://yushakei-pj.com/assets/og/ogp.jpg"
       },
       {
         "title": "呪術廻戦 死滅回游 前編",
-        "fav": false
+        "fav": false,
+        "id": 12323,
+        "image": "https://jujutsukaisen.jp/images/ogp15.jpg"
       },
       {
         "title": "姫様“拷問”の時間です 第2期",
-        "fav": false
+        "fav": false,
+        "id": 12851,
+        "image": "https://himesama-goumon.com/ogp3.png"
       },
       {
         "title": "違国日記",
-        "fav": true
+        "fav": true,
+        "id": 12923,
+        "image": "https://ikoku-anime.com/wp/wp-content/themes/ikoku_v1/assets/images/common/ogp-0903.jpg"
       },
       {
         "title": "ダーウィン事変",
-        "fav": false
+        "fav": false,
+        "id": 13028,
+        "image": "https://darwinsincident.net/assets/og/ogp4.jpg"
       },
       {
         "title": "多聞くん今どっち！？",
-        "fav": false
+        "fav": false,
+        "id": 13208,
+        "image": "https://tamon-anime.com/ogimage.png"
       },
       {
         "title": "葬送のフリーレン 第2期",
-        "fav": false
+        "fav": false,
+        "id": 14068,
+        "image": "https://frieren-anime.jp/wp-content/themes/frieren_2023/assets/og/ogp7.jpg"
       },
       {
         "title": "【推しの子】第3期",
-        "fav": false
+        "fav": false,
+        "id": 14130,
+        "image": "https://ichigoproduction.com/Season3/core_sys/images/others/ogp.jpg"
       },
       {
         "title": "エリスの聖杯",
-        "fav": false
+        "fav": false,
+        "id": 14309,
+        "image": "https://eris-seihai.com/wordpress/wp-content/themes/eris/assets/img/OGP.jpg"
       },
       {
         "title": "正反対な君と僕",
-        "fav": false
+        "fav": false,
+        "id": 14769,
+        "image": "https://sh-anime.shochiku.co.jp/seihantai_anime/common3/images/2nd_season/03fk3tfl2u/0608_jp.png"
       },
       {
         "title": "シャンピニオンの魔女",
-        "fav": false
+        "fav": false,
+        "id": 14901,
+        "image": "https://champignon-pr.com/wp/wp-content/themes/champignon/images/ogp.jpg"
       },
       {
         "title": "メダリスト 第2期",
-        "fav": false
+        "fav": false,
+        "id": 15802,
+        "image": "https://medalist-pr.com/og-image.jpg"
       },
       {
         "title": "ヴィジランテ -僕のヒーローアカデミア ILLEGALS- 第2期",
-        "fav": false
+        "fav": false,
+        "id": 16266,
+        "image": "https://vigilante-anime.com/assets/og/ogp4.jpg"
       },
       {
         "title": "わたしが恋人になれるわけないじゃん、ムリムリ!（※ムリじゃなかった!?）続編",
-        "fav": false
+        "fav": false,
+        "id": 16573,
+        "image": "https://www.watanare-anime.com/wordpress/wp-content/uploads/2025/12/banner.png"
       },
       {
         "title": "超かぐや姫！",
-        "fav": true
+        "fav": true,
+        "id": 16694,
+        "image": "https://www.cho-kaguyahime.com/assets/og/ogp.jpg"
       }
     ]
   }

@@ -6,6 +6,7 @@ import animeFavorites from '../data/anime-favorites.json';
 import animeSeasons from '../data/anime-seasons.json';
 import animeGreat from '../data/anime-great.json';
 import songsData from '../data/songs.json';
+import gameSongsData from '../data/game-songs.json';
 
 const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
@@ -41,6 +42,19 @@ export const gamePlayed = games.played.map((g) => ({ name: g.title, platform: g.
 // 順番はプレイリスト（音源の動画）、表示は公式 MV があればそちら（mv）
 const songVideo = (s: { videoId: string; mv?: string }) => s.mv ?? s.videoId;
 export const songs = songsData.map((s) => ({ title: s.title, artist: s.artist, v: songVideo(s), img: thumb(songVideo(s)), href: watch(songVideo(s)) }));
+
+// ゲーム音楽は作品ごとにまとめる。サムネイルは収録アルバムのジャケットなので、曲ごとに並べると同じ画像が続くため。
+// 作品名は収録アルバム名の「〜」や英語の副題より前（「東方地霊殿　〜 Subterranean Animism. サウンドトラック」→「東方地霊殿」）。
+// 並びは、プレイリストで作品の曲が最初に出てくる順
+const workName = (album: string) => album.split(/[\s　]+(?:[～〜~]|[A-Za-z])/)[0].replace(/\s*サウンドトラック$/, '') || 'そのほか';
+export const gameMusic: { name: string; img: string; href: string; songs: { title: string; href: string }[] }[] = [];
+for (const s of gameSongsData as { videoId: string; title: string; album: string }[]) {
+  const name = workName(s.album);
+  let g = gameMusic.find((x) => x.name === name);
+  if (!g) gameMusic.push((g = { name, img: thumb(s.videoId), href: watch(s.videoId), songs: [] }));
+  g.songs.push({ title: s.title, href: watch(s.videoId) });
+}
+export const gameSongCount = gameSongsData.length;
 
 // Hobbies のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
 export const shelves = [

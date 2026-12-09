@@ -3,8 +3,8 @@
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
 // データは src/data/*.json、組み立ては src/lib/log.ts
-import { songs } from '../../lib/log';
-const V = { songs };
+import { songs, gameMusic } from '../../lib/log';
+const V = { songs, gameMusic };
 ---
 <main style="max-width: 960px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 32px) 80px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 10px">
@@ -23,4 +23,14 @@ const V = { songs };
 </Fragment>))}
 </div>
 </section>
+{truthy(V.gameMusic) && (<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">ゲーム音楽</h2><a href="https://music.youtube.com/playlist?list=PLXhOV7okuelY" style="font-size: 14px; color: var(--link)">YouTube Music で聴く</a></div>
+<div class="gm-works">
+{V.gameMusic.map((g) => (<div class="gm-work">
+<a href={g.href} title={g.name} style="display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)"><img src={g.img} alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block"></a>
+<div style="min-width: 0"><div style="font-size: 15px; font-weight: 600; margin-bottom: 4px">{g.name}</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px">{g.songs.map((s) => (<li><a href={s.href} style="color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px">{s.title}</a></li>))}</ul></div>
+</div>))}
+</div>
+</section>)}
 </main>

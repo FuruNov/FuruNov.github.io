@@ -184,3 +184,17 @@ collections:
               - { name: title, label: 曲名, widget: string }
               - { name: artist, label: 歌い手, widget: string }
               - { name: mv, label: 表示する公式 MV の動画 ID（空ならプレイリストの動画）, widget: string, required: false }
+
+      - name: game-songs
+        label: ゲーム音楽の曲名と収録アルバム（順番は YouTube のプレイリストから毎日取得する）
+        file: src/data/game-songs.json
+        fields:
+          - name: items
+            label: 曲
+            widget: list
+            root: true
+            allow_add: false
+            fields:
+              - { name: videoId, label: 動画 ID, widget: string }
+              - { name: title, label: 曲名, widget: string }
+              - { name: album, label: 収録アルバム（表示は「〜」や英語の副題より前を作品名にする）, widget: string }

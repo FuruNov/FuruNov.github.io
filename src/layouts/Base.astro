@@ -47,13 +47,17 @@ const nav = [
 </head>
 <body>
 <header style="background: var(--surface); border-bottom: 1px solid var(--border)">
-<nav lang="en" style="max-width: 1120px; margin: 0 auto; padding: 18px clamp(20px, 5vw, 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
-<a href={navJa ? '/ja/' : '/'} style="font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; margin-right: auto">Takanobu Furuhashi</a>
+<!-- スマートフォンの幅では、名前とテーマのボタンを 1 行目、リンクを 2 行目に置く（site.css の .site-nav）。
+     リンクの行は折り返さずに横へずらせるようにする。折り返すと高さが 2 倍近くになるため -->
+<nav lang="en" class="site-nav">
+<a href={navJa ? '/ja/' : '/'} class="site-name">Takanobu Furuhashi</a>
+<div class="site-links">
 {nav.map(([key, href, label]) => (
-  <a href={href} aria-current={current === key ? 'page' : undefined} style={`font-size: 16px; text-decoration: none; ${current === key ? 'font-weight: 700; color: var(--text)' : 'color: var(--muted)'}`}>{label}</a>
+  <a href={href} aria-current={current === key ? 'page' : undefined}>{label}</a>
 ))}
-{otherLang && <a href={otherLang.href} lang={otherLang.code} style="font-size: 15px; color: var(--link)">{otherLang.label}</a>}
-<button type="button" id="theme-toggle" aria-label="Switch theme" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer">
+{otherLang && <a href={otherLang.href} lang={otherLang.code} class="site-lang">{otherLang.label}</a>}
+</div>
+<button type="button" id="theme-toggle" aria-label="Switch theme">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
 </button>
 </nav>

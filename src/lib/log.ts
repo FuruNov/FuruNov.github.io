@@ -50,7 +50,7 @@ export const songs = songsData.map((s) => ({ title: s.title, artist: s.artist, v
 // 英語だけのアルバム名（Whenever You Need Somebody など）は切らずにそのまま使う
 const workName = (album: string) => {
   const head = album.split(/[\s　]+(?:[～〜~]|[A-Za-z])/)[0].replace(/\s*(?:オリジナル・?)?サウンドトラック$/, '');
-  return (/[^\x00-\x7f]/.test(head) ? head : album.trim()) || 'そのほか';
+  return (/[^\x00-\x7f]/.test(head) ? head : album.trim().replace(/\s+Original Soundtrack$/i, '')) || 'そのほか';
 };
 export const gameMusic: { name: string; img: string; href: string; square?: boolean; released: string; songs: { title: string; href: string }[] }[] = [];
 for (const s of gameSongsData as { videoId: string; title: string; album: string; released?: string }[]) {
@@ -72,7 +72,24 @@ for (const s of spotifySongsData as { url: string; work?: string; title?: string
   if (s.released && (!g.released || s.released < g.released)) g.released = s.released;
   g.songs.push({ title, href: s.url });
 }
-gameMusic.sort((x, y) => (x.released || '9999').localeCompare(y.released || '9999'));
+// 作品はシリーズごとにまとめ、シリーズの中は発売の古い順に並べる。シリーズは最初の作品が古い順。
+// 東方 Project は「東方」で始まらない作品（ZUN の音楽 CD、幺樂団の歴史）もあるので、名前を並べて見分ける
+const seriesRules: [string, RegExp][] = [
+  ['東方 Project', /^(東方|幺樂団の歴史|蓬莱人形|蓮台野夜行|夢違科学世紀|卯酉東海道|大空魔術|鳥船遺跡|伊弉諾物質|燕石博物誌|旧約酒場|七夕坂夢幻能|未知の花 魅知の旅|錦上京)/],
+  ['モンスターハンター', /^(モンスターハンター|Monster Hunter)/i],
+];
+const seriesOf = (work: string) => seriesRules.find(([, re]) => re.test(work))?.[0] ?? work;
+const byRelease = <T extends { released: string }>(x: T, y: T) => (x.released || '9999').localeCompare(y.released || '9999');
+export const gameSeries: { name: string; released: string; works: typeof gameMusic }[] = [];
+for (const g of [...gameMusic].sort(byRelease)) {
+  const name = seriesOf(g.name);
+  let s = gameSeries.find((x) => x.name === name);
+  if (!s) gameSeries.push((s = { name, released: g.released, works: [] }));
+  s.works.push(g);
+}
+gameSeries.sort(byRelease);
+// 棚と一覧で同じ並びにする
+gameMusic.splice(0, gameMusic.length, ...gameSeries.flatMap((s) => s.works));
 export const gameSongCount = gameSongsData.length + spotifySongsData.length;
 
 // Hobbies のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す

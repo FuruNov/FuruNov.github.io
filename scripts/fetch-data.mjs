@@ -1,0 +1,91 @@
+// 毎日の Actions で、YouTube のプレイリスト・Annict・researchmap から src/data/*.json を作り直す。
+// 取得元ごとに独立させ、失敗したものは前回の JSON をそのまま残す（ページが空になるのを避ける）。
+// 鍵が無い取得元は飛ばすので、手元では鍵を渡さずに実行しても壊れない。
+import fs from 'node:fs';
+
+const DATA = new URL('../src/data/', import.meta.url);
+const read = (f) => JSON.parse(fs.readFileSync(new URL(f, DATA), 'utf8'));
+const write = (f, v) => fs.writeFileSync(new URL(f, DATA), JSON.stringify(v, null, 2) + '\n');
+const summary = [];
+const log = (s) => { console.log(s); summary.push(s); };
+
+async function getJson(url, headers = {}) {
+  const r = await fetch(url, { headers });
+  if (!r.ok) throw new Error(`${r.status} ${url.replace(/key=[^&]+/, 'key=***')}`);
+  return r.json();
+}
+
+// 好きな曲：プレイリストの順（上ほど好き）。曲名と歌い手は手で整えた値を動画 ID で引き継ぎ、
+// 新しく入った曲だけ動画のタイトルとチャンネル名（「 - Topic」を除く）で埋める
+async function songs() {
+  const key = process.env.YOUTUBE_API_KEY, list = process.env.YOUTUBE_PLAYLIST_ID || 'PLP0brogb4xs4';
+  if (!key) return log('songs: YOUTUBE_API_KEY が無いので飛ばした');
+  const old = new Map(read('songs.json').map((s) => [s.videoId, s]));
+  const items = []; let page = '';
+  do {
+    const j = await getJson(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${list}&key=${key}${page ? '&pageToken=' + page : ''}`);
+    items.push(...j.items); page = j.nextPageToken;
+  } while (page);
+  const next = items
+    .map((it) => it.snippet)
+    .filter((s) => s.resourceId?.videoId && s.title !== 'Deleted video' && s.title !== 'Private video')
+    .map((s) => old.get(s.resourceId.videoId) ?? { videoId: s.resourceId.videoId, title: s.title, artist: (s.videoOwnerChannelTitle || '').replace(/ - Topic$/, '') });
+  const added = next.filter((s) => !old.has(s.videoId));
+  write('songs.json', next);
+  log(`songs: ${next.length} 曲${added.length ? `（新しい曲 ${added.length}：${added.map((s) => s.title).join('、')}。曲名と歌い手を確かめる）` : ''}`);
+}
+
+// アニメ：Annict の「見た」「見てる」を放送の季節ごとに分け、新しい 4 季節を出す。
+// 好きな作品（Annict のコレクション。API で取れないので anime-great.json に手で持つ）は太字にする
+async function anime() {
+  const token = process.env.ANNICT_TOKEN;
+  if (!token) return log('anime: ANNICT_TOKEN が無いので飛ばした');
+  const works = [];
+  for (const status of ['watching', 'watched']) {
+    for (let page = 1; ; page++) {
+      const j = await getJson(`https://api.annict.com/v1/me/works?filter_status=${status}&fields=id,title,season_name,season_name_text&per_page=50&page=${page}&sort_season=desc`, { Authorization: `Bearer ${token}` });
+      works.push(...j.works);
+      if (!j.next_page) break;
+    }
+  }
+  const great = new Set(read('anime-great.json'));
+  const order = { winter: 0, spring: 1, summer: 2, autumn: 3 };
+  const key = (n) => { const [y, s] = (n || '0-winter').split('-'); return Number(y) * 4 + (order[s] ?? 0); };
+  const bySeason = new Map();
+  for (const w of works) {
+    if (!w.season_name) continue;
+    if (!bySeason.has(w.season_name)) bySeason.set(w.season_name, []);
+    if (!bySeason.get(w.season_name).some((x) => x.title === w.title)) bySeason.get(w.season_name).push({ title: w.title, fav: great.has(w.title) });
+  }
+  const seasons = [...bySeason.entries()]
+    .sort((a, b) => key(b[0]) - key(a[0]))
+    .slice(0, 4)
+    .map(([name, items]) => {
+      const [y, s] = name.split('-');
+      return { label: `${y} 年 ${{ winter: '冬', spring: '春', summer: '夏', autumn: '秋' }[s]}`, count: items.length, items };
+    });
+  write('anime-seasons.json', seasons);
+  log(`anime: ${seasons.map((s) => `${s.label} ${s.count}`).join('、')}`);
+}
+
+// 業績：Publications は手で分類する（予稿のあるものだけを載せるため）。researchmap に載っていて
+// publications.ts に無いものを知らせるだけにして、自動では加えない
+async function researchmap() {
+  const known = fs.readFileSync(new URL('publications.ts', DATA), 'utf8').toLowerCase();
+  const items = [];
+  for (const type of ['misc', 'published_papers']) {
+    const j = await getJson(`https://api.researchmap.jp/takanobu-furuhashi/${type}?limit=100`);
+    items.push(...(j.items ?? []));
+  }
+  const norm = (s) => s.toLowerCase().replace(/\s+/g, ' ');
+  const unknown = items
+    .map((i) => i.paper_title?.en || i.paper_title?.ja || '')
+    .filter((t) => t && !known.includes(norm(t)))
+    .filter((t, i, a) => a.indexOf(t) === i);
+  log(unknown.length ? `researchmap: Publications に無い業績 ${unknown.length} 件（予稿があれば publications.ts に加える）：\n- ${unknown.join('\n- ')}` : 'researchmap: 新しい業績なし');
+}
+
+for (const [name, f] of [['songs', songs], ['anime', anime], ['researchmap', researchmap]]) {
+  try { await f(); } catch (e) { log(`${name}: 取得に失敗したので前回のデータのまま（${e.message}）`); }
+}
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.map((s) => s + '\n').join(''));

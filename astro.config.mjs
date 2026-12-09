@@ -2,9 +2,26 @@ import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
+// Quartz の頃の URL（/<ファイル名>、/tags/<タグ>）から新しい URL へ転送する。
+// 外部から張られたリンクと検索結果を切らないため。タグのページは無くしたのでブログの一覧へ送る
+const posts = [
+  'build_notification_on_latex_workshop', 'build_tectonic', 'differentiable_sparse_reg', 'feature_sparsify',
+  'lopl2l1', 'nn_visualization_with_julia', 'non_convex_sparse_reg', 'run_discord_bot_with_ts_and_replit',
+];
+const tags = [
+  'LaTeX', 'VSCode', 'MacOS', 'Tectonic', 'スパース正則化', '微分可能', '最急降下法', '深層学習', '凸最適化', '信号処理',
+  '深層展開', 'ブロックスパース正則化', 'Julia', 'ニューラルネットワーク', 'Flux.jl', '非凸最適化', 'TypeScript', 'Repl.it', 'Discord-Bot',
+];
+const redirects = {
+  ...Object.fromEntries(posts.map((p) => [`/${p}`, `/blog/${p}/`])),
+  '/tags': '/blog/',
+  ...Object.fromEntries(tags.map((t) => [`/tags/${t}`, '/blog/'])),
+};
+
 export default defineConfig({
   site: 'https://furunov.github.io',
   trailingSlash: 'always',
+  redirects,
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],

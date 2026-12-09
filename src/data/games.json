@@ -1,0 +1,223 @@
+{
+  "favorites": [
+    {
+      "title": "ドラゴンクエストIX 星空の守り人",
+      "platform": "DS",
+      "rating": "4.9",
+      "pv": "XIIFcbElsZo"
+    },
+    {
+      "title": "ファイアーエムブレム 風花雪月",
+      "platform": "Switch",
+      "rating": "4.8",
+      "pv": "9ZqLpzlaiyo"
+    },
+    {
+      "title": "ドラゴンクエストVII Reimagined",
+      "platform": "Switch 2",
+      "rating": "4.7",
+      "pv": "H8jNq8T7U1o"
+    },
+    {
+      "title": "ARMORED CORE VI FIRES OF RUBICON",
+      "platform": "PC",
+      "rating": "4.7",
+      "pv": "kKO1s-CUZvY"
+    },
+    {
+      "title": "Slay the Spire",
+      "platform": "PC",
+      "rating": "4.7",
+      "pv": "vlX2uG8pZJc"
+    },
+    {
+      "title": "モンスターハンターダブルクロス",
+      "platform": "",
+      "rating": "4.7",
+      "pv": "5VV5-opm1TE"
+    }
+  ],
+  "played": [
+    {
+      "title": "ドラゴンクエストVII リイマジンド",
+      "platform": "Switch 2",
+      "rating": "4.7",
+      "when": "2026.02"
+    },
+    {
+      "title": "ポケモンレジェンズ Z-A",
+      "platform": "Switch 2",
+      "rating": "4.5",
+      "when": "2025.11"
+    },
+    {
+      "title": "ファイアーエムブレム 風花雪月",
+      "platform": "Switch",
+      "rating": "4.8",
+      "when": "250 時間"
+    },
+    {
+      "title": "ファイアーエムブレム 万紫千紅",
+      "platform": "Switch 2",
+      "rating": "4.3",
+      "when": "2026"
+    },
+    {
+      "title": "シャインポスト Be Your アイドル！",
+      "platform": "Switch 2",
+      "rating": "4.5",
+      "when": "2025"
+    },
+    {
+      "title": "開拓サバイバル島 DX",
+      "platform": "",
+      "rating": "4.3",
+      "when": "2021"
+    },
+    {
+      "title": "ヴァンパイア・サバイバーズ",
+      "platform": "",
+      "rating": "4.5",
+      "when": "2022"
+    },
+    {
+      "title": "イナズマイレブンGO2 クロノ・ストーン ライメイ",
+      "platform": "3DS",
+      "rating": "4.5",
+      "when": "2012"
+    },
+    {
+      "title": "ドラゴンクエストIX 星空の守り人",
+      "platform": "DS",
+      "rating": "4.9",
+      "when": "2009"
+    },
+    {
+      "title": "東方紺珠伝",
+      "platform": "PC",
+      "rating": "4.5",
+      "when": "22 時間"
+    },
+    {
+      "title": "ポケットモンスター オメガルビー",
+      "platform": "3DS",
+      "rating": "4.5",
+      "when": "2014"
+    },
+    {
+      "title": "モンスターハンターダブルクロス",
+      "platform": "",
+      "rating": "4.7",
+      "when": "2017"
+    },
+    {
+      "title": "ドラゴンクエストモンスターズ2 イルとルカの不思議なふしぎな鍵",
+      "platform": "3DS",
+      "rating": "4.5",
+      "when": "2014"
+    },
+    {
+      "title": "妖怪ウォッチ2 本家",
+      "platform": "3DS",
+      "rating": "4.3",
+      "when": "2014"
+    },
+    {
+      "title": "妖怪ウォッチ2 真打",
+      "platform": "3DS",
+      "rating": "4.5",
+      "when": "2014"
+    },
+    {
+      "title": "モンスターハンター4G",
+      "platform": "3DS",
+      "rating": "4.5",
+      "when": "2014"
+    },
+    {
+      "title": "Factorio",
+      "platform": "PC",
+      "rating": "4.5",
+      "when": "76 時間"
+    },
+    {
+      "title": "アンダーテール",
+      "platform": "PC",
+      "rating": "4.5",
+      "when": "25 時間"
+    },
+    {
+      "title": "Ultimate Chicken Horse",
+      "platform": "PC",
+      "rating": "4.5",
+      "when": "3 時間"
+    },
+    {
+      "title": "タイタンフォール2",
+      "platform": "PC",
+      "rating": "4.1",
+      "when": "6 時間"
+    },
+    {
+      "title": "Celeste",
+      "platform": "PC",
+      "rating": "4.5",
+      "when": "21 時間"
+    },
+    {
+      "title": "桃太郎電鉄 DS: Tokyo & Japan",
+      "platform": "DS",
+      "rating": "4.0",
+      "when": "2007"
+    },
+    {
+      "title": "Slay the Spire",
+      "platform": "PC",
+      "rating": "4.7",
+      "when": "8 時間"
+    },
+    {
+      "title": "モンスターハンターワールド：アイスボーン",
+      "platform": "",
+      "rating": "4.3",
+      "when": "2019"
+    },
+    {
+      "title": "モンスターハンター：ワールド",
+      "platform": "PC",
+      "rating": "4.3",
+      "when": "50 時間"
+    },
+    {
+      "title": "エルデンリング",
+      "platform": "PC",
+      "rating": "4.5",
+      "when": "33 時間"
+    },
+    {
+      "title": "モンスターハンターライズ：サンブレイク",
+      "platform": "",
+      "rating": "4.5",
+      "when": "2022"
+    },
+    {
+      "title": "モンスターハンターライズ",
+      "platform": "PC",
+      "rating": "4.3",
+      "when": "142 時間"
+    },
+    {
+      "title": "ブロテト",
+      "platform": "PC",
+      "rating": "4.0",
+      "when": "8 時間"
+    },
+    {
+      "title": "アーマード・コア VI ファイアーズ・オブ・ルビコン",
+      "platform": "PC",
+      "rating": "4.7",
+      "when": "77 時間"
+    }
+  ],
+  "playedTotal": 75
+}

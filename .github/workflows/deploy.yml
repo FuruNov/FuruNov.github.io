@@ -1,38 +1,56 @@
-name: Deploy Quartz site to GitHub Pages
- 
+name: Deploy site to GitHub Pages
+
+# push のたびと、毎日 1 回（日本時間 5:00）に動かす。毎日の実行では YouTube・Annict・researchmap から
+# src/data/*.json を作り直し、変わっていればコミットしてから公開する。
+# データをリポジトリに入れるのは、CMS から中身が見え、取得に失敗した日も前日の値で公開できるようにするため
 on:
   push:
     branches:
       - v4
- 
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
- 
+
 concurrency:
   group: "pages"
   cancel-in-progress: false
- 
+
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # Fetch all history for git info
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Dependencies
-        run: npm ci
-      - name: Build Quartz
-        run: npx quartz build
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch data
+        if: github.event_name != 'push'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ANNICT_TOKEN: ${{ secrets.ANNICT_TOKEN }}
+        run: node scripts/fetch-data.mjs
+      - name: Commit data
+        if: github.event_name != 'push'
+        run: |
+          if git diff --quiet -- src/data; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data
+          git commit -m "chore(data): YouTube・Annict のデータを更新する"
+          git push
+      - run: pnpm build
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
- 
+          path: dist
+
   deploy:
     needs: build
     environment:

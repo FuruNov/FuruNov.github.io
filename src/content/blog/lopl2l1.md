@@ -1,5 +1,6 @@
 ---
 date: 2025-06-20
+slug: lopl2l1
 title: 最適なブロック構造を学習するブロックスパース正則化：LOP-l2/l1 の紹介
 draft: false
 tags:

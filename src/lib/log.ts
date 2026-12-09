@@ -1,0 +1,57 @@
+// Log の 5 ページが使う値を src/data/*.json から作る。
+// lives・games・anime-favorites・recent・anime-great は手（CMS）で、songs・anime-seasons は scripts/fetch-data.mjs で更新する
+import livesData from '../data/lives.json';
+import games from '../data/games.json';
+import animeFavorites from '../data/anime-favorites.json';
+import animeSeasons from '../data/anime-seasons.json';
+import animeGreat from '../data/anime-great.json';
+import songsData from '../data/songs.json';
+import recentData from '../data/recent.json';
+
+const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+const yt = (title: string, id: string) => ({ title, img: thumb(id), href: watch(id) });
+
+// 写真のない公演は日付を大きく出す。タイルの色は 3 色を順に使う
+const tiles = ['var(--tile1)', 'var(--tile2)', 'var(--tile3)'];
+const row = (e: { date: string; where?: string; photo?: string }, i: number) => {
+  const d = new Date(e.date + 'T00:00:00+09:00');
+  return {
+    ...e, ymd: e.date.replace(/-/g, '.'), md: `${d.getMonth() + 1}.${d.getDate()}`, noPhoto: !e.photo,
+    tile: tiles[i % 3], tileText: 'var(--body)',
+    whereStyle: e.where === '現地' ? 'color: var(--text); font-weight: 600' : '',
+  };
+};
+export const lives = [...livesData.lives].sort((a, b) => b.date.localeCompare(a.date)).map(row);
+// 即売会もライブと同じ行の形にそろえ、年ごとに新しい順で混ぜる
+const fairRows = livesData.fairs.map((e) => ({ ...row({ date: e.date }, 0), title: `${e.title}（${e.note}）`, where: '即売会', venue: '', photo: '', noPhoto: true, tile: 'var(--fairbg)', tileText: 'var(--fairtext)', whereStyle: 'color: var(--muted)' }));
+const all = [...lives, ...fairRows].sort((a, b) => b.date.localeCompare(a.date));
+export const liveYears = [...new Set(all.map((e) => e.date.slice(0, 4)))].map((year) => ({ year, items: all.filter((e) => e.date.startsWith(year)) }));
+
+const favWorks = animeFavorites.reduce((n, w) => n + w.works, 0);
+export const animeFavList = animeFavorites.map((w) => ({ ...w, img: thumb(w.pv), href: watch(w.pv), meta: w.works > 1 ? `${w.season}から ${w.works}\u00a0作品` : w.season }));
+// 好きな作品に入っている作品は太字にして、一覧の中でも見つけやすくする
+export const seasonRows = animeSeasons.map((s) => ({
+  ...s,
+  items: s.items.map((w, i) => ({ ...w, style: w.fav ? 'font-weight: 600; color: var(--text)' : '', sep: i < s.items.length - 1 ? '、' : '' })),
+}));
+
+export const gameFavs = games.favorites.map((g) => ({ ...yt(g.title, g.pv), meta: (g.platform ? g.platform + '、' : '') + '★' + g.rating }));
+export const gamePlayed = games.played.map((g) => ({ name: g.title, platform: g.platform, rate: g.rating, when: g.when }));
+
+export const songs = songsData.map((s, i) => ({ rank: i + 1, title: s.title, artist: s.artist, v: s.videoId, img: thumb(s.videoId), href: watch(s.videoId) }));
+
+// Log のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
+export const shelves = [
+  { name: '好きなアニメ', more: `${favWorks} 作品を見る`, moreHref: '/log/anime/', items: animeFavorites.map((w) => yt(w.title, w.pv)) },
+  { name: '好きなゲーム', more: 'ライブラリを見る', moreHref: '/log/game/', items: games.favorites.map((g) => yt(g.title, g.pv)) },
+  { name: '好きな曲', more: `${songsData.length} 曲を見る`, moreHref: '/log/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, s.videoId)) },
+  { name: '最近見た・遊んだ', more: 'クールごとに見る', moreHref: '/log/anime/', items: recentData.map((r) => yt(r.title, r.pv)) },
+].map((s) => ({ ...s, items: s.items.slice(0, 6) }));
+
+export const greatCount = animeGreat.length;
+
+// プロフィールの「見ているアニメ」「遊んでいるゲーム」。最新のクールの先頭 2 作品と、最後に遊んだゲーム
+const latest = animeSeasons[0];
+export const nowWatching = latest ? latest.items.slice(0, 2).map((w) => w.title).join('、') + (latest.count > 2 ? ` ほか ${latest.count - 2} 作品` : '') : '';
+export const nowPlaying = games.played[0]?.title ?? '';

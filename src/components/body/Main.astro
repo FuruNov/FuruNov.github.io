@@ -1,6 +1,8 @@
 ---
 // Main.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 import { publications } from '../../data/publications';
+import profile from '../../data/profile.json';
+import { nowWatching, nowPlaying } from '../../lib/log';
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
 const V = (() => {
@@ -21,18 +23,9 @@ const pubs = publications.filter((p) => p.featured).map((p) => ({ title: p.title
 const posts = (props.posts ?? []).map((p, i) => ({ ...p, rule: i === 0 ? 'none' : '1px solid ' + t.border }));
 // 言語ごとの文言。論文のタイトルと掲載先は英語のまま（論文自体が英語のため）
 const lang = props.lang ?? 'en';
-const LS = {
-en: { navAbout: 'About', navPubs: 'Publications', navBlog: 'Blog', otherLang: '日本語', otherLangCode: 'ja', portraitAlt: 'Portrait of Takanobu Furuhashi', name: 'Takanobu Furuhashi', subName: '古橋 敬信', subNameLang: 'ja',
-aff1a: 'Ph.D. student', aff1b: 'Nagoya Institute of Technology', aff1c: 'Yokota Laboratory', aff2a: 'Junior Research Associate', aff2b: 'RIKEN AIP', aff2c: 'Tensor Learning Team',
-about: "I study structured sparse regularization for signal processing and machine learning. Much of my work asks how a model can find out which coefficients should vanish together, and how to keep nonconvex sparse penalties differentiable so that they can be trained with gradient methods. I am also interested in low-rank matrix and tensor factorization.",
-th1: 'Element-wise sparsity', th1n: 'Nonconvex penalties that keep a few coefficients and set the rest to zero.', th2: 'Block sparsity', th2n: 'Penalties for coefficients that vanish in groups, including groups not known in advance.', th3: 'Low-rank approximation', th3n: 'Matrix and tensor factorization.',
-themeLabel: 'Theme: ', pubs: 'Publications', fullList: 'Full list', blog: 'Blog', blogNote: 'Written in Japanese', allPosts: 'All posts', nowBuild: 'Building', nowWatch: 'Watching', nowPlay: 'Playing', offWork: 'Off work', nowBuildV: '[What you are making outside research]', nowWatchV: '[Latest cour from Annict]', nowPlayV: '[Most played recently, from Steam]' },
-ja: { navAbout: 'プロフィール', navPubs: '業績', navBlog: 'ブログ', otherLang: 'English', otherLangCode: 'en', portraitAlt: '古橋 敬信の写真', name: '古橋 敬信', subName: 'Takanobu Furuhashi', subNameLang: 'en',
-aff1a: '博士後期課程', aff1b: '名古屋工業大学', aff1c: '横田研究室', aff2a: '大学院生リサーチアソシエイト', aff2b: '理化学研究所 革新知能統合研究センター（AIP）', aff2c: 'テンソル学習チーム',
-about: '信号処理と機械学習のための、構造をもつスパース正則化を研究しています。どの係数をまとめてゼロにすべきかをモデルが自分で見つける方法と、非凸のスパース罰則を微分できる形に保って勾配法で学習できるようにする方法が、主な研究です。行列やテンソルの低ランク分解にも関心があります。',
-th1: '要素ごとのスパース性', th1n: '少数の係数だけを残し、ほかをゼロにする非凸の罰則。', th2: 'ブロックスパース性', th2n: 'まとまってゼロになる係数のための罰則。まとまりが前もって分からない場合も扱う。', th3: '低ランク近似', th3n: '行列とテンソルの分解。',
-themeLabel: 'テーマ：', pubs: '業績', fullList: 'すべての業績', blog: 'ブログ', blogNote: '', allPosts: 'すべての記事', nowBuild: '作っているもの', nowWatch: '見ているアニメ', nowPlay: '遊んでいるゲーム', offWork: '研究の外', nowBuildV: '［研究の外で作っているもの］', nowWatchV: '［Annict の最新のクール］', nowPlayV: '［Steam で最近いちばん遊んだもの］' }
-};
+// 文言は src/data/profile.json（CMS で編集する）。見ているアニメと遊んでいるゲームは Log のデータから作る
+const LS = structuredClone(profile);
+for (const L0 of Object.values(LS)) { L0.nowWatchV = nowWatching; L0.nowPlayV = nowPlaying; }
 const L = LS[lang] ?? LS.en;
 const variant = props.variant ?? 'themes+glyph+now';
 const accent = props.accent ?? ('var(--link)');
@@ -203,8 +196,8 @@ return { L, t, font: fonts[props.jp ?? 'plex'], otherTheme: dark ? 'light' : 'da
 <div style="max-width: 1120px; margin: 0 auto; padding: 28px clamp(20px, 5vw, 32px) 44px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 56px; font-size: 15px; color: var(--muted)">
 {truthy(V.isNow) && (<Fragment>
 <dl style="flex: 1 1 420px; margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; font-size: 14px; line-height: 1.6">
-<dt>{V.L.nowBuild}</dt>
-<dd style="margin: 0; color: var(--body)">{V.L.nowBuildV}</dd>
+{V.L.nowBuildV && (<Fragment><dt>{V.L.nowBuild}</dt>
+<dd style="margin: 0; color: var(--body)">{V.L.nowBuildV}</dd></Fragment>)}
 <dt>{V.L.nowWatch}</dt>
 <dd style="margin: 0; color: var(--body)">{V.L.nowWatchV}</dd>
 <dt>{V.L.nowPlay}</dt>

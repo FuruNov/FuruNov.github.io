@@ -1,0 +1,80 @@
+{
+  "lives": [
+    {
+      "date": "2026-11-08",
+      "title": "学園アイドルマスター LIVE TOUR -標- ファイナル公演 Day2",
+      "where": "現地",
+      "venue": "",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "date": "2026-11-07",
+      "title": "学園アイドルマスター LIVE TOUR -標- ファイナル公演 Day1",
+      "where": "鑑賞会",
+      "venue": "",
+      "photo": "/img/a5e437f628c6c59064fbe352ba1c8dcc.jpg",
+      "alt": "鑑賞会の机に並べたぬいぐるみ"
+    },
+    {
+      "date": "2026-08-23",
+      "title": "モンスターハンターオーケストラコンサート〜狩猟音楽祭2026〜",
+      "where": "現地",
+      "venue": "東京国際フォーラム ホールA",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "date": "2026-08-09",
+      "title": "THE IDOLM@STER 20th Anniversary MORE RE@LITY LIVE IDOL WORLD SUPER FESTIVAL 2026（IWSF 2026）",
+      "where": "全日の鑑賞会",
+      "venue": "",
+      "photo": "https://i.ytimg.com/vi/iF74hWo_hBI/mqdefault.jpg",
+      "alt": "公式の告知映像"
+    },
+    {
+      "date": "2026-06-07",
+      "title": "学マス 2nd HIF Day2",
+      "where": "鑑賞会",
+      "venue": "",
+      "photo": "/img/eae4cc2fd24edef603cfd9f047664392.jpg",
+      "alt": "ぬいぐるみと公演のマット"
+    },
+    {
+      "date": "2026-06-06",
+      "title": "学マス 2nd HIF Day1",
+      "where": "現地",
+      "venue": "横浜アリーナ",
+      "photo": "/img/d99cec3cd8b703eb0aa24fc678c7eee3.jpg",
+      "alt": "横浜アリーナの外観と公演の大きな看板"
+    },
+    {
+      "date": "2026-04-15",
+      "title": "東京シティ・フィルのドラゴンクエスト 交響組曲「ドラゴンクエストVII」エデンの戦士たち",
+      "where": "現地",
+      "venue": "新宿文化センター 大ホール",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "date": "2025-08-17",
+      "title": "モンスターハンターオーケストラコンサート〜狩猟音楽祭2025〜",
+      "where": "現地",
+      "venue": "東京",
+      "photo": "https://i.ytimg.com/vi/c1RoFmjExao/mqdefault.jpg",
+      "alt": "ライブ盤「狩猟音楽祭 オーケストラコンサート 2025」のジャケット"
+    }
+  ],
+  "fairs": [
+    {
+      "date": "2026-11-15",
+      "title": "GSF04",
+      "note": "学園アイドルマスターの同人誌即売会"
+    },
+    {
+      "date": "2026-06-27",
+      "title": "GSF03",
+      "note": "学園アイドルマスターの同人誌即売会"
+    }
+  ]
+}

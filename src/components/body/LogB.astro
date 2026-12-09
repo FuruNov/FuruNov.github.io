@@ -2,83 +2,9 @@
 // LogB.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
-const V = (() => {
-
-const { theme = 'light' } = props;
-const dark = theme === 'dark';
-const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
-// ライブ：X の自分の投稿から拾った参加。写真は自分の投稿の写真のうち、人と座席が写っていないものだけ。写真のない公演は日付を大きく出す
-const lives = [
-{ date: '2026-11-08', title: '学園アイドルマスター LIVE TOUR -標- ファイナル公演 Day2', where: '現地', venue: '', photo: '' },
-{ date: '2026-11-07', title: '学園アイドルマスター LIVE TOUR -標- ファイナル公演 Day1', where: '鑑賞会', venue: '', photo: '/img/a5e437f628c6c59064fbe352ba1c8dcc.jpg', alt: '鑑賞会の机に並べたぬいぐるみ' },
-{ date: '2026-08-23', title: 'モンスターハンターオーケストラコンサート〜狩猟音楽祭2026〜', where: '現地', venue: '東京国際フォーラム ホールA', photo: '' },
-{ date: '2026-08-09', title: 'THE IDOLM@STER 20th Anniversary MORE RE@LITY LIVE IDOL WORLD SUPER FESTIVAL 2026（IWSF 2026）', where: '全日の鑑賞会', venue: '', photo: 'https://i.ytimg.com/vi/iF74hWo_hBI/mqdefault.jpg', alt: '公式の告知映像' },
-{ date: '2026-06-07', title: '学マス 2nd HIF Day2', where: '鑑賞会', venue: '', photo: '/img/eae4cc2fd24edef603cfd9f047664392.jpg', alt: 'ぬいぐるみと公演のマット' },
-{ date: '2026-06-06', title: '学マス 2nd HIF Day1', where: '現地', venue: '横浜アリーナ', photo: '/img/d99cec3cd8b703eb0aa24fc678c7eee3.jpg', alt: '横浜アリーナの外観と公演の大きな看板' },
-{ date: '2026-04-15', title: '東京シティ・フィルのドラゴンクエスト 交響組曲「ドラゴンクエストVII」エデンの戦士たち', where: '現地', venue: '新宿文化センター 大ホール', photo: '' },
-{ date: '2025-08-17', title: 'モンスターハンターオーケストラコンサート〜狩猟音楽祭2025〜', where: '現地', venue: '東京', photo: 'https://i.ytimg.com/vi/c1RoFmjExao/mqdefault.jpg', alt: 'ライブ盤「狩猟音楽祭 オーケストラコンサート 2025」のジャケット' }
-].map((e, i) => {
-const d = new Date(e.date + 'T00:00:00+09:00');
-const tiles = ['var(--tile1)', 'var(--tile2)', 'var(--tile3)'];
-return { ...e, ymd: e.date.replace(/-/g, '.'), md: `${d.getMonth() + 1}.${d.getDate()}`, noPhoto: !e.photo, tile: tiles[i % 3], tileText: 'var(--body)', whereStyle: e.where === '現地' ? `color: ${t.text}; font-weight: 600` : '' };
-});
-const titles = ['無職転生Ⅲ ～異世界行ったら本気だす～', '幼女戦記Ⅱ', 'Re:ゼロから始める異世界生活 4th season 奪還編', 'きみが死ぬまで恋をしたい', 'スーパーの裏でヤニ吸うふたり', '逃げ上手の若君 第二期', '正反対な君と僕 第2期', '天幕のジャードゥーガル'];
-const animeIds = ['95adcc76c860b34c1aaeaa9df80bdfa1', '6c8583b2be91355356c43b32c5e8d0e0', '68e2e70000ce102e17ed880565953a49', '7c0cf19de813e46dbe56a7363c8465b9', '2de97ca11f78975bc8ad87f76176119a', 'fda5afcd6dcf6a220f1a61bba072e76e', '73a812b434e768ac502793129fdc8b92', '7ddc403922979185238be178dad2c5de'];
-const anime = titles.map((title, i) => ({ title, img: '/img/' + animeIds[i] + '.jpg' }));
-// 好きなアニメ：Annict のコレクション「圧倒的に好評」（@Nov/collections/4386）。上の 3 作品は本人が特に好きなもの（同じ大きさで並べる）
-const B = (id) => '/img/' + id + '.jpg';
-const favTop = [
-{ title: '86―エイティシックス―', note: '2021 年春', img: B('b903ad9c336436a88b22001b1c8cd0ae'), size: '16px' },
-{ title: 'ヴァイオレット・エヴァーガーデン', note: '2018 年冬', img: B('21dadaead48a7dc393a6dd085b9cac73'), size: '16px' },
-{ title: '機動戦士ガンダム 水星の魔女', note: '2022 年秋', img: B('6068db8409c0360f43b41b9fb2ac0162'), size: '16px' }
-];
-const favMore = [
-['響け！ユーフォニアム', '87e975b2e927d1f80504460f2d35df7d'], ['STEINS;GATE', '71d64515738cf49249882afc502b52aa'], ['PSYCHO-PASS サイコパス', 'b895baeddc58e77673edb7ef34ff6ed1'], ['進撃の巨人', 'c094f054120523245f4502f05c96829d'],
-['BanG Dream! It\'s MyGO!!!!!', '36d117e54451e4bdfbf48642f25a4e82'], ['メイドインアビス 烈日の黄金郷', '4c9c020e5ab9fa8dbf01f814cd452b65'], ['【推しの子】', '9e647aaee6428bad5be82c12237c11e0'], ['リズと青い鳥', 'f7012f4b22f7d7caf44e248c502badf5'],
-['サマータイムレンダ', '9731d33c2480c28beedf7b6ac1911089'], ['無職転生', 'fa81358d9fc2b9af2285fd7df601c368'], ['恋する小惑星', '0d9a39aff71ac22954ca275d25361f31'], ['メダリスト', 'b0ad0b57c5e7bd08ad4a092b48b48990']
-].map(([title, id]) => ({ title, img: B(id) }));
-const greatAll = ["機動戦士ガンダム 水星の魔女 Season1","サマータイムレンダ","PSYCHO-PASS サイコパス","STEINS;GATE","STEINS;GATE 0","86―エイティシックス― 第2クール","86―エイティシックス―","響け！ユーフォニアム","響け！ユーフォニアム2","リズと青い鳥","劇場版 響け！ユーフォニアム～誓いのフィナーレ～","無職転生 ～異世界行ったら本気だす～","無職転生Ⅱ ～異世界行ったら本気だす～","進撃の巨人","【推しの子】","BanG Dream! It's MyGO!!!!!","僕の心のヤバイやつ 第2期","ヴァイオレット・エヴァーガーデン","無職転生Ⅱ ～異世界行ったら本気だす～ 第2クール","響け！ユーフォニアム3","劇場版 Fate/stay night [Heaven’s Feel] II. lost butterfly","劇場版 Fate/stay night [Heaven's Feel] III.spring song","恋する小惑星","BanG Dream! Ave Mujica","メダリスト","トラペジウム","タコピーの原罪","その着せ替え人形は恋をする Season 2","サイレント・ウィッチ 沈黙の魔女の隠しごと","薫る花は凛と咲く","僕のヒーローアカデミア FINAL SEASON","メイドインアビス 深き魂の黎明","メイドインアビス 烈日の黄金郷","超かぐや姫！","Fate/strange Fake","違国日記","無職転生Ⅲ ～異世界行ったら本気だす～"];
-// 好きなゲーム：PULSE で評価の高いもの。表紙は PULSE から
-const favGames = [
-{ name: 'ドラゴンクエストIX 星空の守り人', platform: 'ニンテンドー DS', img: B('61ddab11e07b647790cc84a679e9fc2d') },
-{ name: 'ファイアーエムブレム 風花雪月', platform: 'Switch', img: B('7ecb4984cb28ed41c1d3a20bb9a62120') },
-{ name: 'ドラゴンクエストVII リイマジンド', platform: 'Switch 2', img: B('f1b9bc5a19a3742da9768912d1d0f28e') },
-{ name: 'アーマード・コア VI ファイアーズ・オブ・ルビコン', platform: 'PC', img: B('aba710aa664399f44397102f6aa81c82') }
-];
-// 最近：アニメは Annict の見た作品の新しい順、ゲームは PULSE と Steam の最後に遊んだ順
-const recent = [
-{ title: 'Slay the Spire 2', img: '/img/93e7b39ac534dd6252cafbce35a36c8b.jpg' },
-{ title: '学園アイドルマスター', img: B('22cb0c9720844865c1cc16f2cae0f578') },
-...anime.slice(0, 4),
-{ title: 'ポケモンレジェンズ Z-A', img: B('b492ecb200c13d9536d71843eb9791e0') },
-{ title: 'シャインポスト Be Your アイドル！', img: B('a6aa2c4be4ad736be5d508b9663a46aa') },
-...anime.slice(4, 8)
-];
-// 好きなゲームは PULSE の評価が 4.7 以上のもの（評価の高い順）
-// 棚：作品ごとに公式チャンネルの PV を 1 本選び、YouTube のサムネイルを出す（表紙は写さない）
-const yt = (title, id) => ({ title, img: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, href: `https://www.youtube.com/watch?v=${id}` });
-const shelvesAll = [
-{ name: '好きなアニメ', more: '37 作品を見る', moreHref: '/log/anime/', items: [
-yt('86―エイティシックス―', 'KfQODo4PzTs'), yt('ヴァイオレット・エヴァーガーデン', 'g5xWqjFglsk'), yt('機動戦士ガンダム 水星の魔女', 'eo0ZULsKMdo'), yt('響け！ユーフォニアム', 'Q9K39h910EQ'),
-yt('リズと青い鳥', 'MBDaON4IPnc'), yt('PSYCHO-PASS サイコパス', '4X7enrnlYFQ'), yt('STEINS;GATE', '27OZc-ku6is'), yt('メイドインアビス 烈日の黄金郷', 'pJqoeoN6dg4'),
-yt('サマータイムレンダ', 'y25UYqY_1ck'), yt('無職転生Ⅲ', 'ODxfIvSgWuo')] },
-{ name: '好きなゲーム', more: 'ライブラリを見る', moreHref: '/log/game/', items: [
-yt('ドラゴンクエストIX 星空の守り人', 'XIIFcbElsZo'), yt('ファイアーエムブレム 風花雪月', '9ZqLpzlaiyo'), yt('ドラゴンクエストVII Reimagined', 'H8jNq8T7U1o'), yt('ARMORED CORE VI FIRES OF RUBICON', 'kKO1s-CUZvY'),
-yt('Slay the Spire', 'vlX2uG8pZJc'), yt('モンスターハンターダブルクロス', '5VV5-opm1TE')] },
-{ name: '好きな曲', more: '25 曲を見る', moreHref: '/log/music/', items: [{"title":"Luna say maybe（月村手毬）","img":"https://i.ytimg.com/vi/Sq5Dj0U06vQ/mqdefault.jpg","href":"https://www.youtube.com/watch?v=Sq5Dj0U06vQ"},{"title":"Wonder Scale（倉本千奈）","img":"https://i.ytimg.com/vi/NkC8ahzYm3k/mqdefault.jpg","href":"https://www.youtube.com/watch?v=NkC8ahzYm3k"},{"title":"メタモルフォーゼ（氷渡香名江）","img":"https://i.ytimg.com/vi/Y_I_NOHVwzI/mqdefault.jpg","href":"https://www.youtube.com/watch?v=Y_I_NOHVwzI"},{"title":"め（篠澤広）","img":"https://i.ytimg.com/vi/lYafXo-rjU8/mqdefault.jpg","href":"https://www.youtube.com/watch?v=lYafXo-rjU8"},{"title":"一体いつから（月村手毬）","img":"https://i.ytimg.com/vi/PE_iyDsY5xM/mqdefault.jpg","href":"https://www.youtube.com/watch?v=PE_iyDsY5xM"},{"title":"Wildest Flower（花海咲季）","img":"https://i.ytimg.com/vi/iiiLtE4w2pE/mqdefault.jpg","href":"https://www.youtube.com/watch?v=iiiLtE4w2pE"}] },
-{ name: '最近見た・遊んだ', more: 'クールごとに見る', moreHref: '/log/anime/', items: [
-yt('学園アイドルマスター', 'cQcdUgNMgB0'), yt('Pokémon LEGENDS Z-A', 'qZCH7f1r4Cw'), yt('シャインポスト Be Your アイドル！', 'RjiMk1T-j7s'), yt('幼女戦記Ⅱ', '3-Cj3dXwQWI'),
-yt('Re:ゼロから始める異世界生活 4th season', 'jqY7fWyEIMY'), yt('きみが死ぬまで恋をしたい', 'njJfgw1D-H8'), yt('スーパーの裏でヤニ吸うふたり', '62RRi3oH-Ts'), yt('逃げ上手の若君 第二期', '5xV6uMwR-Xo')] }
-];
-// 棚は 1 行（6 本）に収める。残りは「すべて見る」の先のページに出す
-const shelves = shelvesAll.map((s) => ({ ...s, items: s.items ? s.items.slice(0, 6) : null }));
-const fairs = [
-{ date: '2026-11-15', title: 'GSF04', note: '学園アイドルマスターの同人誌即売会' },
-{ date: '2026-06-27', title: 'GSF03', note: '学園アイドルマスターの同人誌即売会' }
-].map((e) => ({ ...e, ymd: e.date.replace(/-/g, '.') }));
-return { t, lives, livesRecent: lives.slice(0, 4), fairs, favTop, favMore, greatAll, greatCount: greatAll.length, shelves };
-
-})();
+// データは src/data/*.json、組み立ては src/lib/log.ts
+import { lives, shelves } from '../../lib/log';
+const V = { livesRecent: lives.slice(0, 4), shelves };
 ---
 <main style="max-width: 960px; margin: 0 auto; padding: 48px clamp(20px, 5vw, 32px) 80px; display: flex; flex-direction: column; gap: 40px">
 

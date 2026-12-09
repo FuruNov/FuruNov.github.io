@@ -6,6 +6,12 @@
 # （davfs）が作る .davfs.tmp* まで公開リポジトリに入った。rsync で除外してから写す。
 set -euo pipefail
 
+# 2026-12 に Astro へ移し、記事は src/content/blog に置いて CMS（/admin）からも編集するようにした。
+# vault から rsync --delete で写すと、CMS が書いた date・slug と、Astro 用に直した画像のパスが消える。
+# vault と CMS のどちらで記事を書くかを決めるまで止めておく
+echo "sync-vault.sh は Astro への移行で止めている（README を参照）" >&2
+exit 1
+
 vault="${OBSIDIAN_PUBLISH:-$HOME/pCloudDrive/Documents/Obsidian/publish}"
 repo="$(cd "$(dirname "$0")" && pwd)"
 

@@ -1,6 +1,7 @@
 ---
 date: 2025-06-20
 written: 2021
+slug: run_discord_bot_with_ts_and_replit
 title: TypeScript と Repl it で Discord Bot を動かしてみる
 draft: false
 tags:

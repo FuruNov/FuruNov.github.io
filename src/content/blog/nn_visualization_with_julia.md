@@ -1,6 +1,7 @@
 ---
 date: 2025-06-20
 written: 2022
+slug: nn_visualization_with_julia
 title: Julia でニューラルネットワークの可視化：活性化関数による非線形変換の理解
 draft: false
 tags:

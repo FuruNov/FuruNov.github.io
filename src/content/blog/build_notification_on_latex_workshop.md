@@ -1,6 +1,7 @@
 ---
 date: 2025-06-20
 written: 2022
+slug: build_notification_on_latex_workshop
 title: LaTeX Workshop でビルド完了通知を出す（MacOS）
 draft: false
 tags: 

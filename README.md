@@ -1,18 +1,38 @@
-# Quartz v4
+# furunov.github.io
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
+古橋 敬信の研究者サイト。Astro で作り、GitHub Pages に公開する（2026-12 に Quartz から移した）。
 
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
-Quartz v4 features a from-the-ground rewrite focusing on end-user extensibility and ease-of-use.
+## 手元で見る
 
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
+```sh
+pnpm install
+pnpm dev        # http://localhost:4321/
+pnpm build      # dist/ に書き出す
+```
 
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
+## 中身の置き場所
 
-## Sponsors
+| 中身 | 場所 | 更新のしかた |
+|---|---|---|
+| ブログの記事 | `src/content/blog/*.md` | CMS か手で。数式は `$…$` と `$$…$$`（KaTeX） |
+| プロフィールの文章 | `src/data/profile.json` | CMS |
+| 業績（予稿のあるものだけ） | `src/data/publications.json` | CMS。予稿のない発表は CV の Talks に書く |
+| CV | `src/data/cv.json` | CMS |
+| ライブ・即売会、ゲーム、好きなアニメ、最近の棚 | `src/data/lives.json` など | CMS |
+| 好きな曲の順番、アニメのクールごとの一覧 | `src/data/songs.json`、`src/data/anime-seasons.json` | 毎日の Actions が YouTube と Annict から取得する |
 
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+CMS は `/admin/`（Sveltia CMS）。GitHub の個人用アクセストークン（このリポジトリの Contents を読み書きできるもの）でログインし、保存すると v4 にコミットされる。
+
+## 毎日の更新
+
+`.github/workflows/deploy.yml` が毎日 5:00（日本時間）に `scripts/fetch-data.mjs` を実行し、データが変わっていればコミットしてから公開する。
+取得に失敗した取得元は前日のデータのまま公開する。researchmap に Publications に無い業績があれば、実行結果の Summary に出す（自動では加えない）。
+
+使う secrets:
+
+- `YOUTUBE_API_KEY`: YouTube Data API v3 のキー（プレイリスト「大好きな曲」を読む）
+- `ANNICT_TOKEN`: Annict の個人用アクセストークン（読み取りのみ）
+
+## 旧 URL
+
+Quartz の頃の `/<ファイル名>` と `/tags/<タグ>` は `astro.config.mjs` の `redirects` で新しい URL に転送する。

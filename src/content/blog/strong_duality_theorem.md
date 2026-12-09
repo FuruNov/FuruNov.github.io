@@ -1,5 +1,6 @@
 ---
 date: 2025-06-20
+slug: strong_duality_theorem
 title: 強双対定理の証明
 draft: true
 tags:

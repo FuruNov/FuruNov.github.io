@@ -1,6 +1,8 @@
 // 業績。Publications には予稿のあるもの（国際会議・国内会議の論文、プレプリント）だけを載せ、
 // 予稿のない発表は CV の Talks に回す（2026-12-09 に決めた）。
-// DOI と arXiv の ID は researchmap の misc から取った。BibTeX は arXiv の生成するものに張る。
+// 中身は publications.json（CMS で編集する）。arXiv の論文は arXiv と BibTeX（arXiv が生成するもの）に張る
+import pubData from './publications.json';
+
 export type Kind = 'conf' | 'dom' | 'pre';
 export type Pub = {
   kind: Kind;
@@ -15,43 +17,7 @@ export type Pub = {
   lang?: 'ja';
 };
 
-const arxiv = (id: string) => [
-  { label: 'arXiv', href: `https://arxiv.org/abs/${id}` },
-  { label: 'BibTeX', href: `https://arxiv.org/bibtex/${id}` },
-];
-
-export const publications: Pub[] = [
-  {
-    kind: 'conf', year: 2026, featured: true, shape: 'sparse',
-    title: 'WEEP: A Differentiable Nonconvex Sparse Regularizer via Weakly-Convex Envelope',
-    authors: 'T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota', venue: 'ICASSP 2026',
-    links: arxiv('2507.20447'),
-  },
-  {
-    kind: 'conf', year: 2024, featured: true, shape: 'block',
-    title: 'Adaptive Block Sparse Regularization Under Arbitrary Linear Transform',
-    authors: 'T. Furuhashi, H. Hontani, T. Yokota', venue: 'EUSIPCO 2024',
-    links: [{ label: 'DOI', href: 'https://doi.org/10.23919/EUSIPCO63174.2024.10714986' }, ...arxiv('2401.15292')],
-  },
-  {
-    kind: 'dom', year: 2026, shape: 'block',
-    title: 'Hadamard Power-Parameterized Latent Optimally Partitioning and Its Application to Robust 2-D Block-Sparse ISAR Imaging',
-    authors: 'T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota', venue: 'The 41st Signal Processing Symposium (SIPS 2026)',
-    links: [],
-  },
-  {
-    kind: 'pre', year: 2026, featured: true, shape: 'block',
-    title: 'Deep Unfolded Latent Optimally Partitioned-ℓ2/ℓ1 Networks for Data-driven Block-Sparse Recovery',
-    authors: 'T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota', venue: 'arXiv preprint',
-    links: arxiv('2606.12740'),
-  },
-  {
-    kind: 'pre', year: 2026, featured: true, shape: 'block',
-    title: 'Nonconvex Latent Optimally Partitioned Block-Sparse Recovery via Log-Sum and Minimax Concave Penalties',
-    authors: 'T. Furuhashi, H. Kuroda, M. Yukawa, Q. Zhao, H. Hontani, T. Yokota', venue: 'arXiv preprint',
-    links: arxiv('2603.01304'),
-  },
-];
+export const publications = pubData as Pub[];
 
 export const kinds: [Kind, string][] = [
   ['conf', 'International conference papers'],
@@ -69,3 +35,10 @@ export const glyph = (k: Pub['shape']) => {
   for (let r = 0; r < 5; r++) for (let c = 0; c < 12; c++) o.push('border-radius: 1px; background: ' + (shapes[k](r, c) ? 'var(--link)' : 'var(--border)'));
   return o;
 };
+
+// researchmap にあるが、予稿がないので Publications に載せない発表（CV の Talks にだけ載せる）。
+// scripts/fetch-data.mjs が「Publications に無い業績」として知らせないように、タイトルをここに持つ
+export const talkOnlyTitles = [
+  'Tensor Completion with Adaptive Block Multi-layer Sparsity-based CP Decomposition',
+  '任意の線形変換に基づく特徴空間での適応的ブロックスパース正則化',
+];

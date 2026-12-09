@@ -1,5 +1,6 @@
 ---
 date: 2025-06-21
+slug: differentiable_sparse_reg
 title: 微分可能スパース正則化入門：最急降下法で学習する
 draft: false
 tags:

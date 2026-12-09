@@ -1,0 +1,82 @@
+[
+  {
+    "label": "Education",
+    "items": [
+      {
+        "when": "2025.04 –",
+        "what": "Ph.D. student, Graduate School of Engineering, Nagoya Institute of Technology",
+        "note": "Yokota Laboratory"
+      },
+      {
+        "when": "2025.03",
+        "what": "M.Eng., Nagoya Institute of Technology",
+        "note": ""
+      },
+      {
+        "when": "2023.03",
+        "what": "B.Eng., Nagoya Institute of Technology",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "label": "Positions",
+    "items": [
+      {
+        "when": "2026.04 –",
+        "what": "Junior Research Associate, RIKEN Center for Advanced Intelligence Project (AIP)",
+        "note": "Tensor Learning Team"
+      }
+    ]
+  },
+  {
+    "label": "Internships",
+    "items": [
+      {
+        "when": "2024.10 – 2024.12",
+        "what": "Research intern, University of Wollongong, Australia",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "label": "Talks",
+    "items": [
+      {
+        "when": "2026.12",
+        "what": "Signal Processing Symposium 2026",
+        "note": "Oral"
+      },
+      {
+        "when": "2026.05",
+        "what": "ICASSP 2026, Barcelona",
+        "note": "Oral"
+      },
+      {
+        "when": "2024.12",
+        "what": "IEEE International Collaborative Symposium for Informatics (ICSI 2024)",
+        "note": "Poster"
+      },
+      {
+        "when": "2024.08",
+        "what": "EUSIPCO 2024, Lyon",
+        "note": "Oral"
+      },
+      {
+        "when": "2024.08",
+        "what": "MIRU 2024",
+        "note": "Oral"
+      },
+      {
+        "when": "2024.06",
+        "what": "IEEE CAI 2024 Workshop on Tensor Models for Machine Learning",
+        "note": "Oral"
+      },
+      {
+        "when": "2023.10",
+        "what": "IBIS 2023 Workshop",
+        "note": "Poster"
+      }
+    ]
+  }
+]

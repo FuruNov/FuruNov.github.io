@@ -1,5 +1,6 @@
 ---
 date: 2025-06-20
+slug: non_convex_sparse_reg
 title: 非凸スパース正則化入門：Beyond the L1 Norm
 draft: false
 tags:

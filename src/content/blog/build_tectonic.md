@@ -1,6 +1,7 @@
 ---
 date: 2025-06-20
 written: 2022
+slug: build_tectonic
 title: Tectonic で日本語 LaTeX 環境構築
 draft: false
 tags:

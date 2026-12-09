@@ -1,0 +1,91 @@
+[
+  {
+    "kind": "conf",
+    "year": 2026,
+    "featured": true,
+    "shape": "sparse",
+    "title": "WEEP: A Differentiable Nonconvex Sparse Regularizer via Weakly-Convex Envelope",
+    "authors": "T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota",
+    "venue": "ICASSP 2026",
+    "links": [
+      {
+        "label": "arXiv",
+        "href": "https://arxiv.org/abs/2507.20447"
+      },
+      {
+        "label": "BibTeX",
+        "href": "https://arxiv.org/bibtex/2507.20447"
+      }
+    ]
+  },
+  {
+    "kind": "conf",
+    "year": 2024,
+    "featured": true,
+    "shape": "block",
+    "title": "Adaptive Block Sparse Regularization Under Arbitrary Linear Transform",
+    "authors": "T. Furuhashi, H. Hontani, T. Yokota",
+    "venue": "EUSIPCO 2024",
+    "links": [
+      {
+        "label": "DOI",
+        "href": "https://doi.org/10.23919/EUSIPCO63174.2024.10714986"
+      },
+      {
+        "label": "arXiv",
+        "href": "https://arxiv.org/abs/2401.15292"
+      },
+      {
+        "label": "BibTeX",
+        "href": "https://arxiv.org/bibtex/2401.15292"
+      }
+    ]
+  },
+  {
+    "kind": "dom",
+    "year": 2026,
+    "shape": "block",
+    "title": "Hadamard Power-Parameterized Latent Optimally Partitioning and Its Application to Robust 2-D Block-Sparse ISAR Imaging",
+    "authors": "T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota",
+    "venue": "The 41st Signal Processing Symposium (SIPS 2026)",
+    "links": []
+  },
+  {
+    "kind": "pre",
+    "year": 2026,
+    "featured": true,
+    "shape": "block",
+    "title": "Deep Unfolded Latent Optimally Partitioned-ℓ2/ℓ1 Networks for Data-driven Block-Sparse Recovery",
+    "authors": "T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota",
+    "venue": "arXiv preprint",
+    "links": [
+      {
+        "label": "arXiv",
+        "href": "https://arxiv.org/abs/2606.12740"
+      },
+      {
+        "label": "BibTeX",
+        "href": "https://arxiv.org/bibtex/2606.12740"
+      }
+    ]
+  },
+  {
+    "kind": "pre",
+    "year": 2026,
+    "featured": true,
+    "shape": "block",
+    "title": "Nonconvex Latent Optimally Partitioned Block-Sparse Recovery via Log-Sum and Minimax Concave Penalties",
+    "authors": "T. Furuhashi, H. Kuroda, M. Yukawa, Q. Zhao, H. Hontani, T. Yokota",
+    "venue": "arXiv preprint",
+    "links": [
+      {
+        "label": "arXiv",
+        "href": "https://arxiv.org/abs/2603.01304"
+      },
+      {
+        "label": "BibTeX",
+        "href": "https://arxiv.org/bibtex/2603.01304"
+      }
+    ]
+  }
+]

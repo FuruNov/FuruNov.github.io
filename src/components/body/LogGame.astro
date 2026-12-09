@@ -2,33 +2,9 @@
 // LogGame.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
-const V = (() => {
-
-const { theme = 'light' } = props;
-const dark = theme === 'dark';
-const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
-// 好きなゲーム：PULSE の評価が 4.7 以上（評価の高い順）。PV は公式チャンネルの動画
-const yt = (title, id, meta) => ({ title, meta, img: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, href: `https://www.youtube.com/watch?v=${id}` });
-const favs = [
-yt('ドラゴンクエストIX 星空の守り人', 'XIIFcbElsZo', 'DS、★4.9'), yt('ファイアーエムブレム 風花雪月', '9ZqLpzlaiyo', 'Switch、★4.8'), yt('ドラゴンクエストVII Reimagined', 'H8jNq8T7U1o', 'Switch 2、★4.7'),
-yt('ARMORED CORE VI FIRES OF RUBICON', 'kKO1s-CUZvY', 'PC、★4.7'), yt('Slay the Spire', 'vlX2uG8pZJc', 'PC、★4.7'), yt('モンスターハンターダブルクロス', '5VV5-opm1TE', '★4.7')
-];
-// PULSE のライブラリの「プレイ済」の 1 ページ目（30 本）。年は PULSE の記録、時間は Steam のプレイ時間
-const played = [
-['ドラゴンクエストVII リイマジンド', 'Switch 2', '4.7', '2026.02'], ['ポケモンレジェンズ Z-A', 'Switch 2', '4.5', '2025.11'], ['ファイアーエムブレム 風花雪月', 'Switch', '4.8', '250 時間'],
-['ファイアーエムブレム 万紫千紅', 'Switch 2', '4.3', '2026'], ['シャインポスト Be Your アイドル！', 'Switch 2', '4.5', '2025'], ['開拓サバイバル島 DX', '', '4.3', '2021'],
-['ヴァンパイア・サバイバーズ', '', '4.5', '2022'], ['イナズマイレブンGO2 クロノ・ストーン ライメイ', '3DS', '4.5', '2012'], ['ドラゴンクエストIX 星空の守り人', 'DS', '4.9', '2009'],
-['東方紺珠伝', 'PC', '4.5', '22 時間'], ['ポケットモンスター オメガルビー', '3DS', '4.5', '2014'], ['モンスターハンターダブルクロス', '', '4.7', '2017'],
-['ドラゴンクエストモンスターズ2 イルとルカの不思議なふしぎな鍵', '3DS', '4.5', '2014'], ['妖怪ウォッチ2 本家', '3DS', '4.3', '2014'], ['妖怪ウォッチ2 真打', '3DS', '4.5', '2014'],
-['モンスターハンター4G', '3DS', '4.5', '2014'], ['Factorio', 'PC', '4.5', '76 時間'], ['アンダーテール', 'PC', '4.5', '25 時間'],
-['Ultimate Chicken Horse', 'PC', '4.5', '3 時間'], ['タイタンフォール2', 'PC', '4.1', '6 時間'], ['Celeste', 'PC', '4.5', '21 時間'],
-['桃太郎電鉄 DS: Tokyo & Japan', 'DS', '4.0', '2007'], ['Slay the Spire', 'PC', '4.7', '8 時間'], ['モンスターハンターワールド：アイスボーン', '', '4.3', '2019'],
-['モンスターハンター：ワールド', 'PC', '4.3', '50 時間'], ['エルデンリング', 'PC', '4.5', '33 時間'], ['モンスターハンターライズ：サンブレイク', '', '4.5', '2022'],
-['モンスターハンターライズ', 'PC', '4.3', '142 時間'], ['ブロテト', 'PC', '4.0', '8 時間'], ['アーマード・コア VI ファイアーズ・オブ・ルビコン', 'PC', '4.7', '77 時間']
-].map(([name, platform, rate, when]) => ({ name, platform, rate, when }));
-return { t, favs, played, playedCount: 75, restCount: 75 - played.length };
-
-})();
+// データは src/data/*.json、組み立ては src/lib/log.ts
+import { gameFavs, gamePlayed } from '../../lib/log';
+const V = { favs: gameFavs, played: gamePlayed };
 ---
 <main style="max-width: 960px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 32px) 80px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 10px">

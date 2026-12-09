@@ -5,6 +5,8 @@ import { glob } from 'astro/loaders';
 const blog = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/blog' }),
   schema: z.object({
+    // CMS が書くファイル名。URL（/blog/<slug>/）にも使う
+    slug: z.string().optional(),
     title: z.string(),
     // Quartz へ移した日。移す前に書いた記事は written に書いた年を入れ、一覧ではその年に並べる
     date: z.coerce.date(),

@@ -1,5 +1,6 @@
 ---
 date: 2025-06-22
+slug: feature_sparsify
 title: "特徴空間におけるスパース正則化：潜在的なスパース性の抽出"
 draft: false
 tags:

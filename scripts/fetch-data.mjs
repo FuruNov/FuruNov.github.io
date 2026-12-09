@@ -102,7 +102,12 @@ async function gameSongs() {
   const next = items
     .map((it) => it.snippet)
     .filter((s) => s.resourceId?.videoId && s.title !== 'Deleted video' && s.title !== 'Private video')
-    .map((s) => old.get(s.resourceId.videoId) ?? { videoId: s.resourceId.videoId, title: s.title, album: album(s.description) });
+    .map((s) => {
+      // 発売日（説明文の Released on:）は作品を発売順に並べるのに使う。前からある曲にも、無ければ入れる
+      const released = (s.description || '').match(/Released on: (\d{4}-\d{2}-\d{2})/)?.[1] ?? '';
+      const o = old.get(s.resourceId.videoId);
+      return o ? { ...o, released: o.released || released } : { videoId: s.resourceId.videoId, title: s.title, album: album(s.description), released };
+    });
   const added = next.filter((s) => !old.has(s.videoId));
   write('game-songs.json', next);
   log(`game-songs: ${next.length} 曲${added.length ? `（新しい曲 ${added.length}：${added.map((s) => `${s.title}（${s.album || '作品名なし'}）`).join('、')}）` : ''}`);

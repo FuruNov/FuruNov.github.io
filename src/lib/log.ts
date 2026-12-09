@@ -46,25 +46,27 @@ export const songs = songsData.map((s) => ({ title: s.title, artist: s.artist, v
 
 // ゲーム音楽は作品ごとにまとめる。サムネイルは収録アルバムのジャケットなので、曲ごとに並べると同じ画像が続くため。
 // 作品名は収録アルバム名の「〜」や英語の副題より前（「東方地霊殿　〜 Subterranean Animism. サウンドトラック」→「東方地霊殿」）。
-// 並びは、プレイリストで作品の曲が最初に出てくる順
+// 作品は発売の古い順（収録アルバムの発売日。Spotify の曲は CMS の発売年）。日付の無い作品は最後
 const workName = (album: string) => album.split(/[\s　]+(?:[～〜~]|[A-Za-z])/)[0].replace(/\s*サウンドトラック$/, '') || 'そのほか';
-export const gameMusic: { name: string; img: string; href: string; square?: boolean; songs: { title: string; href: string }[] }[] = [];
-for (const s of gameSongsData as { videoId: string; title: string; album: string }[]) {
+export const gameMusic: { name: string; img: string; href: string; square?: boolean; released: string; songs: { title: string; href: string }[] }[] = [];
+for (const s of gameSongsData as { videoId: string; title: string; album: string; released?: string }[]) {
   const name = workName(s.album);
   let g = gameMusic.find((x) => x.name === name);
-  if (!g) gameMusic.push((g = { name, img: thumb(s.videoId), href: watch(s.videoId), songs: [] }));
+  if (!g) gameMusic.push((g = { name, img: thumb(s.videoId), href: watch(s.videoId), released: '', songs: [] }));
+  if (s.released && (!g.released || s.released < g.released)) g.released = s.released;
   // 曲名の英語の副題（「輝く針の小人族　～ Little Princess」の「～ Little Princess」）は省く。折り返して縦に伸びるため
   g.songs.push({ title: s.title.split(/[\s　]+[～〜~]\s*(?=[A-Za-z0-9])/)[0], href: watch(s.videoId) });
 }
 // Spotify の曲は YouTube の曲の後に、CMS に入れた順で続ける。作品名は CMS で入れた値をそのまま使う。
 // ジャケットは正方形なので、表示で切り抜かずに全体を出す（square）
-for (const s of spotifySongsData as { url: string; work: string; title?: string; image?: string }[]) {
+for (const s of spotifySongsData as { url: string; work: string; title?: string; image?: string; year?: number | string }[]) {
   if (!s.url || !s.work) continue;
   const title = (s.title || s.work).split(/[\s　]+[～〜~]\s*(?=[A-Za-z0-9])/)[0];
   let g = gameMusic.find((x) => x.name === s.work);
-  if (!g) gameMusic.push((g = { name: s.work, img: s.image ?? '', href: s.url, square: true, songs: [] }));
+  if (!g) gameMusic.push((g = { name: s.work, img: s.image ?? '', href: s.url, square: true, released: s.year ? String(s.year) : '', songs: [] }));
   g.songs.push({ title, href: s.url });
 }
+gameMusic.sort((x, y) => (x.released || '9999').localeCompare(y.released || '9999'));
 export const gameSongCount = gameSongsData.length + spotifySongsData.length;
 
 // Hobbies のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す

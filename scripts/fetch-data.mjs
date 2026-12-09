@@ -107,7 +107,21 @@ async function gameSongs() {
   write('game-songs.json', next);
   log(`game-songs: ${next.length} 曲${added.length ? `（新しい曲 ${added.length}：${added.map((s) => `${s.title}（${s.album || '作品名なし'}）`).join('、')}）` : ''}`);
 }
-for (const [name, f] of [['songs', songs], ['game-songs', gameSongs], ['anime', anime], ['researchmap', researchmap]]) {
+// ゲーム音楽のうち Spotify にしか無い曲：CMS で曲の URL と作品名を入れ、曲名とジャケットは oEmbed で取る。
+// Spotify の Web API は、2026-03 から作った人が Premium でないと動かないので使わない。oEmbed は認証が要らない
+async function spotifySongs() {
+  const list = read('game-songs-spotify.json');
+  let filled = 0;
+  for (const s of list) {
+    if (!/^https:\/\/open\.spotify\.com\//.test(s.url || '')) { log(`spotify: URL が Spotify のものでない（${s.url}）`); continue; }
+    const j = await getJson(`https://open.spotify.com/oembed?url=${encodeURIComponent(s.url.split('?')[0])}`);
+    if (!s.title && j.title) { s.title = j.title; filled++; }
+    if (j.thumbnail_url) s.image = j.thumbnail_url;
+  }
+  write('game-songs-spotify.json', list);
+  log(`spotify: ${list.length} 曲${filled ? `（曲名を ${filled} 曲取得した）` : ''}`);
+}
+for (const [name, f] of [['songs', songs], ['game-songs', gameSongs], ['spotify', spotifySongs], ['anime', anime], ['researchmap', researchmap]]) {
   try { await f(); } catch (e) { log(`${name}: 取得に失敗したので前回のデータのまま（${e.message}）`); }
 }
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.map((s) => s + '\n').join(''));

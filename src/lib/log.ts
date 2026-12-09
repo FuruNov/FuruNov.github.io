@@ -7,6 +7,7 @@ import animeSeasons from '../data/anime-seasons.json';
 import animeGreat from '../data/anime-great.json';
 import songsData from '../data/songs.json';
 import gameSongsData from '../data/game-songs.json';
+import spotifySongsData from '../data/game-songs-spotify.json';
 
 const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
@@ -47,7 +48,7 @@ export const songs = songsData.map((s) => ({ title: s.title, artist: s.artist, v
 // 作品名は収録アルバム名の「〜」や英語の副題より前（「東方地霊殿　〜 Subterranean Animism. サウンドトラック」→「東方地霊殿」）。
 // 並びは、プレイリストで作品の曲が最初に出てくる順
 const workName = (album: string) => album.split(/[\s　]+(?:[～〜~]|[A-Za-z])/)[0].replace(/\s*サウンドトラック$/, '') || 'そのほか';
-export const gameMusic: { name: string; img: string; href: string; songs: { title: string; href: string }[] }[] = [];
+export const gameMusic: { name: string; img: string; href: string; square?: boolean; songs: { title: string; href: string }[] }[] = [];
 for (const s of gameSongsData as { videoId: string; title: string; album: string }[]) {
   const name = workName(s.album);
   let g = gameMusic.find((x) => x.name === name);
@@ -55,7 +56,16 @@ for (const s of gameSongsData as { videoId: string; title: string; album: string
   // 曲名の英語の副題（「輝く針の小人族　～ Little Princess」の「～ Little Princess」）は省く。折り返して縦に伸びるため
   g.songs.push({ title: s.title.split(/[\s　]+[～〜~]\s*(?=[A-Za-z0-9])/)[0], href: watch(s.videoId) });
 }
-export const gameSongCount = gameSongsData.length;
+// Spotify の曲は YouTube の曲の後に、CMS に入れた順で続ける。作品名は CMS で入れた値をそのまま使う。
+// ジャケットは正方形なので、表示で切り抜かずに全体を出す（square）
+for (const s of spotifySongsData as { url: string; work: string; title?: string; image?: string }[]) {
+  if (!s.url || !s.work) continue;
+  const title = (s.title || s.work).split(/[\s　]+[～〜~]\s*(?=[A-Za-z0-9])/)[0];
+  let g = gameMusic.find((x) => x.name === s.work);
+  if (!g) gameMusic.push((g = { name: s.work, img: s.image ?? '', href: s.url, square: true, songs: [] }));
+  g.songs.push({ title, href: s.url });
+}
+export const gameSongCount = gameSongsData.length + spotifySongsData.length;
 
 // Hobbies のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
 export const shelves = [

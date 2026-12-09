@@ -198,3 +198,17 @@ collections:
               - { name: videoId, label: 動画 ID, widget: string }
               - { name: title, label: 曲名, widget: string }
               - { name: album, label: 収録アルバム（表示は「〜」や英語の副題より前を作品名にする）, widget: string }
+
+      - name: game-songs-spotify
+        label: ゲーム音楽のうち Spotify にしか無い曲（YouTube の曲の後に、この順で並ぶ）
+        file: src/data/game-songs-spotify.json
+        fields:
+          - name: items
+            label: 曲
+            widget: list
+            root: true
+            fields:
+              - { name: url, label: Spotify の曲の URL（共有の「曲のリンクをコピー」）, widget: string }
+              - { name: work, label: 作品名（例：モンスターハンター）, widget: string }
+              - { name: title, label: 曲名（空なら毎日の取得で Spotify から入れる）, widget: string, required: false }
+              - { name: image, label: ジャケットの画像の URL（毎日の取得で入れる。触らなくてよい）, widget: string, required: false }

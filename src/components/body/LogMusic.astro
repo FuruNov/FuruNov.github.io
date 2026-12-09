@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // LogMusic.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -12,7 +13,7 @@ const V = { songs, gameMusic };
 <h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">音楽</h1>
 </div>
 <section style="display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">好きな曲</h2><a href="https://music.youtube.com/playlist?list=PLP0brogb4xs4" style="font-size: 14px; color: var(--link)">YouTube Music で聴く</a></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">好きな曲</h2><EditLink to="hobbies/entries/songs" /><a href="https://music.youtube.com/playlist?list=PLP0brogb4xs4" style="font-size: 14px; color: var(--link)">YouTube Music で聴く</a></div>
 <div class="lg-thumbs-l">
 {(V.songs ?? []).map((w) => (<Fragment>
 <a href={w.href} title={w.title} style="display: flex; flex-direction: column; gap: 5px; color: var(--text); text-decoration: none; min-width: 0">
@@ -24,7 +25,7 @@ const V = { songs, gameMusic };
 </div>
 </section>
 {truthy(V.gameMusic) && (<section style="display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">ゲーム音楽</h2><a href="https://music.youtube.com/playlist?list=PLXhOV7okuelY" style="font-size: 14px; color: var(--link)">YouTube Music で聴く</a></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">ゲーム音楽</h2><EditLink to="hobbies/entries/game-songs" label="YouTube の曲を編集" /><EditLink to="hobbies/entries/game-songs-spotify" label="Spotify の曲を編集" /><a href="https://music.youtube.com/playlist?list=PLXhOV7okuelY" style="font-size: 14px; color: var(--link)">YouTube Music で聴く</a></div>
 <div class="gm-works">
 {V.gameMusic.map((g) => (<div class="gm-work">
 <a href={g.href} title={g.name} style="display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)"><img src={g.img} alt="" loading="lazy" style={`width: 100%; height: 100%; object-fit: ${g.square ? 'contain' : 'cover'}; display: block`}></a>

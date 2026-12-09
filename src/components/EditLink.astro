@@ -1,0 +1,7 @@
+---
+// CMS（/admin/）の該当するデータを開くリンク。最初は hidden で、CMS にログインしたブラウザでだけ
+// Base.astro のスクリプトが hidden を外す。Sveltia は一覧の 1 件を開くリンクを持たないので、開くのはファイル単位
+interface Props { to: string; label?: string }
+const { to, label = '編集' } = Astro.props;
+---
+<a class="cms-edit" hidden href={`/admin/#/collections/${to}`}><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>{label}</a>

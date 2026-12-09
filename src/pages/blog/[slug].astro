@@ -1,4 +1,5 @@
 ---
+import EditLink from '../../components/EditLink.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
@@ -8,13 +9,15 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const { Content } = await render(post);
+// CMS の記事の名前はファイル名（拡張子なし）
+const entryName = (post.filePath ?? post.id).split('/').pop()!.replace(/\.mdx?$/, '');
 const d = post.data.date;
 const dateLabel = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 ---
 <Base title={`${post.data.title} | 古橋 敬信`} current="blog" description={post.data.description}>
 <article style="max-width: 720px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 14px">
-<h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'">{post.data.title}</h1>
+<div class="cms-head"><h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'">{post.data.title}</h1><EditLink to={`blog/entries/${entryName}`} /></div>
 <p style="margin: 0; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 20px">
 <span>{dateLabel}</span>
 {(post.data.tags ?? []).map((t) => <span>{t}</span>)}

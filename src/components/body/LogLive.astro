@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // LogLive.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -9,7 +10,7 @@ const V = { years: liveYears };
 <main style="max-width: 960px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 32px) 80px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <a href="/hobbies/" style="font-size: 14px; color: var(--link)">Hobbies</a>
-<h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">ライブ・イベント</h1>
+<div class="cms-head"><h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">ライブ・イベント</h1><EditLink to="hobbies/entries/lives" /></div>
 </div>
 {(V.years ?? []).map((y) => (<Fragment>
 <section class="lg-year">

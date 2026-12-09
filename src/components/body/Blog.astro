@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // Blog.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -19,7 +20,7 @@ return { t, nav: navOf('Blog'), groups, showTags: variant === 'topic' };
 })();
 ---
 <main lang="ja" style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 32px">
-<h1 style="margin: 0; font-size: 32px; font-weight: 700">ブログ</h1>
+<div class="cms-head"><h1 style="margin: 0; font-size: 32px; font-weight: 700">ブログ</h1><EditLink to="blog" /><EditLink to="blog/new" label="新しい記事" /></div>
 {(V.groups ?? []).map((g) => (<Fragment>
 <section class="pg-row" style="padding-top: 14px; border-top: 1px solid var(--border)">
 <h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.6">{g.label}</h2>

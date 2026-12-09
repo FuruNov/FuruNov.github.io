@@ -74,6 +74,8 @@ const nav = [
     document.documentElement.dataset.theme = next;
     localStorage.setItem('theme', next);
   });
+  // CMS にログインしたブラウザでだけ編集のリンクを出す。ログイン情報があるかだけを見て、中身は読まない
+  try { if (localStorage.getItem('sveltia-cms.user')) for (const a of document.querySelectorAll('.cms-edit')) a.hidden = false; } catch {}
 </script>
 </body>
 </html>

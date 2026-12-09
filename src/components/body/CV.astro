@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // CV.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -7,7 +8,7 @@ import cv from '../../data/cv.json';
 const V = { sections: cv.map((s) => ({ ...s, items: s.items.map((it) => ({ ...it, hasNote: !!it.note })) })), byLabel: true };
 ---
 <main style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h1 style="margin: 0; font-size: 32px; font-weight: 700">CV</h1><span style="font-size: 15px; color: var(--muted)">Publications are listed on <a href="/publications/" style="color: var(--link)">their own page</a>.</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h1 style="margin: 0; font-size: 32px; font-weight: 700">CV</h1><EditLink to="research/entries/cv" label="Edit" /><span style="font-size: 15px; color: var(--muted)">Publications are listed on <a href="/publications/" style="color: var(--link)">their own page</a>.</span></div>
 {truthy(V.byLabel) && (<Fragment>
 {(V.sections ?? []).map((s) => (<Fragment>
 <section class="pg-row wide" style="padding-top: 14px; border-top: 1px solid var(--border)">

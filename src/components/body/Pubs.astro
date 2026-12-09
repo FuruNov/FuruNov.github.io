@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // Pubs.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 import { publications, kinds, glyph } from '../../data/publications';
 const props = Astro.props;
@@ -20,7 +21,7 @@ return { t, nav: navOf('Publications'), groups, note: variant === 'year' ? '' : 
 })();
 ---
 <main style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 40px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h1 style="margin: 0; font-size: 32px; font-weight: 700">Publications</h1><span style="font-size: 15px; color: var(--muted)">Talks without papers are listed in the <a href="/cv/" style="color: var(--link)">CV</a>.</span><a href="https://researchmap.jp/takanobu-furuhashi" style="font-size: 15px; color: var(--link)">researchmap</a><a href="https://scholar.google.com/citations?user=gvYEpF0AAAAJ" style="font-size: 15px; color: var(--link)">Google Scholar</a></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px"><h1 style="margin: 0; font-size: 32px; font-weight: 700">Publications</h1><EditLink to="research/entries/publications" label="Edit" /><span style="font-size: 15px; color: var(--muted)">Talks without papers are listed in the <a href="/cv/" style="color: var(--link)">CV</a>.</span><a href="https://researchmap.jp/takanobu-furuhashi" style="font-size: 15px; color: var(--link)">researchmap</a><a href="https://scholar.google.com/citations?user=gvYEpF0AAAAJ" style="font-size: 15px; color: var(--link)">Google Scholar</a></div>
 {(V.groups ?? []).map((g) => (<Fragment>
 <section class="pg-row" style="padding-top: 16px; border-top: 1px solid var(--border)">
 <h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5">{g.label}</h2>

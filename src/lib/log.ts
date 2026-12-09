@@ -77,13 +77,13 @@ export const gameSongCount = gameSongsData.length + spotifySongsData.length;
 
 // Hobbies のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
 export const shelves = [
-  { name: '好きなアニメ', more: `${favWorks} 作品を見る`, moreHref: '/hobbies/anime/', items: animeFavorites.map((w) => yt(w.title, w.pv)) },
-  { name: '好きな曲', more: `${songsData.length} 曲を見る`, moreHref: '/hobbies/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, songVideo(s))) },
-  { name: '好きなゲーム', more: 'ライブラリを見る', moreHref: '/hobbies/game/', items: games.favorites.map((g) => yt(g.title, g.pv)) },
+  { name: '好きなアニメ', edit: 'hobbies/entries/anime-favorites', more: `${favWorks} 作品を見る`, moreHref: '/hobbies/anime/', items: animeFavorites.map((w) => yt(w.title, w.pv)) },
+  { name: '好きな曲', edit: 'hobbies/entries/songs', more: `${songsData.length} 曲を見る`, moreHref: '/hobbies/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, songVideo(s))) },
+  { name: '好きなゲーム', edit: 'hobbies/entries/games', more: 'ライブラリを見る', moreHref: '/hobbies/game/', items: games.favorites.map((g) => yt(g.title, g.pv)) },
   // 作品ごとのジャケットを 1 枚ずつ（同じジャケットが続かないように）
-  { name: '好きなゲーム音楽', more: `${gameSongCount} 曲を見る`, moreHref: '/hobbies/music/', items: gameMusic.map((g) => ({ title: g.name, img: g.img, href: g.href })) },
+  { name: '好きなゲーム音楽', edit: 'hobbies/entries/game-songs', more: `${gameSongCount} 曲を見る`, moreHref: '/hobbies/music/', items: gameMusic.map((g) => ({ title: g.name, img: g.img, href: g.href })) },
   // 最新のクールに Annict で見た作品。画像は Annict が持つ公式サイトの画像の URL（無ければ作品名の文字のタイル）
-  { name: '最近見たアニメ', more: 'クールごとに見る', moreHref: '/hobbies/anime/', items: (animeSeasons[0]?.items ?? []).map((w: { title: string; id?: number; image?: string }) => ({ title: w.title, img: w.image?.replace(/^http:/, 'https:') ?? '', href: w.id ? `https://annict.com/works/${w.id}` : 'https://annict.com/@Nov', noPlay: true })) },
+  { name: '最近見たアニメ', edit: '', more: 'クールごとに見る', moreHref: '/hobbies/anime/', items: (animeSeasons[0]?.items ?? []).map((w: { title: string; id?: number; image?: string }) => ({ title: w.title, img: w.image?.replace(/^http:/, 'https:') ?? '', href: w.id ? `https://annict.com/works/${w.id}` : 'https://annict.com/@Nov', noPlay: true })) },
 ].map((s) => ({ ...s, items: s.items.slice(0, 6) }));
 
 export const greatCount = animeGreat.length;

@@ -64,3 +64,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-
 .prose table { border-collapse: collapse; }
 .prose th, .prose td { border: 1px solid var(--border); padding: 6px 10px; }
 :root[data-theme='dark'] .astro-code, :root[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+
+/* CMS の編集リンク（src/components/EditLink.astro）。ログインしたブラウザでだけ出る */
+.cms-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.cms-edit { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.6; color: var(--link); border: 1px solid var(--link); border-radius: 999px; padding: 1px 10px 1px 8px; text-decoration: none; white-space: nowrap; align-self: center; }
+.cms-edit:hover { background: var(--faint); }
+.cms-edit[hidden] { display: none; }
+.lg-label .cms-edit { align-self: flex-start; }

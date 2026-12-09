@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // LogB.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -16,7 +17,7 @@ const V = { livesRecent: lives.slice(0, 4), shelves };
 <h2 style="margin: 0; font-size: 22px; font-weight: 700">作品</h2>
 {(V.shelves ?? []).map((s) => (<Fragment>
 <div class="lg-row" style="padding-top: 12px; border-top: 1px solid var(--border)">
-<div class="lg-label"><strong style="font-size: 15px; font-weight: 600">{s.name}</strong><a href={s.moreHref} style="font-size: 13px; color: var(--link)">{s.more}</a></div>
+<div class="lg-label"><strong style="font-size: 15px; font-weight: 600">{s.name}</strong><a href={s.moreHref} style="font-size: 13px; color: var(--link)">{s.more}</a>{s.edit && <EditLink to={s.edit} />}</div>
 {truthy(s.items) && (<Fragment><div class="lg-thumbs">
 {(s.items ?? []).map((w) => (<Fragment>
 <a href={w.href} title={w.title} style="position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)">
@@ -33,7 +34,7 @@ const V = { livesRecent: lives.slice(0, 4), shelves };
 </Fragment>))}
 </section>
 <section style="display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">ライブ・コンサート</h2></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">ライブ・コンサート</h2><EditLink to="hobbies/entries/lives" /></div>
 <ul class="lg-cols" style="list-style: none; margin: 0; padding: 0">
 {(V.livesRecent ?? []).map((e) => (<Fragment>
 <li style="display: flex; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border)">

@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // LogAnime.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -12,7 +13,7 @@ const V = { favSeries: animeFavList, seasons: seasonRows };
 <h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">アニメ</h1>
 </div>
 <section style="display: flex; flex-direction: column; gap: 14px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700">好きな作品</h2>
+<div class="cms-head"><h2 style="margin: 0; font-size: 22px; font-weight: 700">好きな作品</h2><EditLink to="hobbies/entries/anime-favorites" /></div>
 <div class="lg-thumbs-l">
 {(V.favSeries ?? []).map((w) => (<Fragment>
 <a href={w.href} title={w.title} style="display: flex; flex-direction: column; gap: 5px; color: var(--text); text-decoration: none; min-width: 0">
@@ -24,7 +25,7 @@ const V = { favSeries: animeFavList, seasons: seasonRows };
 </div>
 </section>
 <section style="display: flex; flex-direction: column; gap: 6px">
-<h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700">クールごとに見た作品</h2>
+<div class="cms-head"><h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700">クールごとに見た作品</h2><EditLink to="hobbies/entries/anime-great" label="太字の作品を編集" /></div>
 {(V.seasons ?? []).map((s) => (<Fragment>
 <div class="lg-row" style="padding: 10px 0; border-top: 1px solid var(--border)">
 <div class="lg-label"><strong style="font-size: 15px; font-weight: 600; white-space: nowrap">{s.label}</strong><span style="font-size: 13px; color: var(--muted); white-space: nowrap">{s.count} 作品</span></div>

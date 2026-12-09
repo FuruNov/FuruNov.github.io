@@ -1,8 +1,10 @@
 ---
+import EditLink from '../EditLink.astro';
 // Main.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 import { publications } from '../../data/publications';
 import profile from '../../data/profile.json';
 const props = Astro.props;
+const editLabel = props.lang === 'ja' ? '編集' : 'Edit';
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
 const V = (() => {
 
@@ -131,7 +133,7 @@ return { L, t, font: fonts[props.jp ?? 'plex'], otherTheme: dark ? 'light' : 'da
 {truthy(V.isHalo) && (<Fragment><div aria-hidden="true" style="position: absolute; top: -20px; left: -28px; display: grid; grid-template-columns: repeat(12, 14px); grid-auto-rows: 14px; gap: 4px">{(V.haloCells ?? []).map((c) => (<Fragment><div style={c}></div></Fragment>))}</div></Fragment>)}
 <img src="/img/8824379ffbf16cb487e89bf180b3882b.jpg" alt={V.L.portraitAlt} style={`position: relative; ${V.portraitStyle}`}>
 <div style="display: flex; flex-direction: column; gap: 8px">
-<h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15">{V.L.name}</h1>
+<div class="cms-head"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15">{V.L.name}</h1><EditLink to="research/entries/profile" label={editLabel} /></div>
 <p lang={V.L.subNameLang} style="margin: 0; font-size: 15px; color: var(--muted); font-feature-settings: 'palt'">{V.L.subName}</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--muted)">
@@ -162,7 +164,7 @@ return { L, t, font: fonts[props.jp ?? 'plex'], otherTheme: dark ? 'light' : 'da
 </Fragment>)}
 <section style="display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; align-items: baseline; gap: 16px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700">{V.L.pubs}</h2>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{V.L.pubs}</h2><EditLink to="research/entries/publications" label={editLabel} />
 <a href="/publications/" style="font-size: 15px; margin-left: auto; color: var(--link)">{V.L.fullList}</a>
 </div>
 {(V.pubs ?? []).map((p) => (<Fragment>
@@ -178,7 +180,7 @@ return { L, t, font: fonts[props.jp ?? 'plex'], otherTheme: dark ? 'light' : 'da
 </section>
 <section style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700">{V.L.blog}</h2>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{V.L.blog}</h2><EditLink to="blog" label={editLabel} />
 {truthy(V.L.blogNote) && (<Fragment><span style="font-size: 15px; color: var(--muted)">{V.L.blogNote}</span></Fragment>)}
 <a href="/blog/" style="font-size: 15px; margin-left: auto; color: var(--link)">{V.L.allPosts}</a>
 </div>

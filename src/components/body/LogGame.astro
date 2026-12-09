@@ -1,4 +1,5 @@
 ---
+import EditLink from '../EditLink.astro';
 // LogGame.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -12,7 +13,7 @@ const V = { favs: gameFavs, played: gamePlayed };
 <h1 style="margin: 0; font-size: 32px; font-weight: 700; font-feature-settings: 'palt'">ゲーム</h1>
 </div>
 <section style="display: flex; flex-direction: column; gap: 14px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700">好きなゲーム</h2>
+<div class="cms-head"><h2 style="margin: 0; font-size: 22px; font-weight: 700">好きなゲーム</h2><EditLink to="hobbies/entries/games" /></div>
 <div class="lg-thumbs-l">
 {(V.favs ?? []).map((w) => (<Fragment>
 <a href={w.href} title={w.title} style="display: flex; flex-direction: column; gap: 5px; color: var(--text); text-decoration: none; min-width: 0">
@@ -24,7 +25,7 @@ const V = { favs: gameFavs, played: gamePlayed };
 </div>
 </section>
 <section style="display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700">遊んだゲーム</h2>
+<div class="cms-head"><h2 style="margin: 0; font-size: 22px; font-weight: 700">遊んだゲーム</h2><EditLink to="hobbies/entries/games" /></div>
 <p style="margin: 0; font-size: 13px; color: var(--muted)">最後に遊んだ順。★ は PULSE の評価</p>
 <ul class="lg-cols" style="list-style: none; margin: 0; padding: 0">
 {(V.played ?? []).map((g) => (<Fragment>

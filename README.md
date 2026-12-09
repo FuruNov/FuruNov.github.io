@@ -22,7 +22,12 @@ pnpm build      # dist/ に書き出す
 | 好きな曲とゲーム音楽の順番、アニメのクールごとの一覧 | `src/data/songs.json`、`src/data/game-songs.json`、`src/data/anime-seasons.json` | 毎日の Actions が YouTube と Annict から取得する |
 | Spotify にしか無いゲーム音楽 | `src/data/game-songs-spotify.json` | CMS で曲の URL と作品名を入れる。曲名とジャケットは毎日の Actions が Spotify の oEmbed から取る（Web API は Premium が要るので使わない） |
 
-CMS は `/admin/`（Sveltia CMS）。GitHub の個人用アクセストークン（このリポジトリの Contents を読み書きできるもの）でログインし、保存すると v4 にコミットされる。
+CMS は `/admin/`（Sveltia CMS）。「GitHub でサインイン」でログインし、保存すると v4 にコミットされる。
+ログインは GitHub App（furunov-site-cms、このリポジトリの Contents の読み書きだけ）と、Cloudflare Workers の中継
+（`cms-auth/`、https://furunov-cms-auth.furunov.workers.dev ）を通る。中継は sveltia/sveltia-cms-auth の `src/index.js` をそのまま使い、
+トークンを渡す先を furunov.github.io に限っている。中継を更新するときは `cd cms-auth && npx wrangler@4 deploy`。
+GitHub App の秘密の鍵は `npx wrangler@4 secret put GITHUB_CLIENT_SECRET --name furunov-cms-auth` で登録する（リポジトリには置かない）。
+Cloudflare のアカウントは Worker の URL を既定で非公開にしているので、この Worker だけ Access のポリシー「Make this Worker public」を付けている。
 
 ## 毎日の更新
 

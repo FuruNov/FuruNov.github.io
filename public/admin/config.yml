@@ -1,10 +1,11 @@
-# Sveltia CMS の設定。ログインは「アクセストークンでログイン」から、GitHub の個人用アクセストークン
-# （このリポジトリの Contents を読み書きできるもの）を入れる。OAuth のサーバーを置かずに済むため。
+# Sveltia CMS の設定。ログインは「GitHub でサインイン」。GitHub App（furunov-site-cms）と、
+# Cloudflare Workers の中継（cms-auth/、furunov-cms-auth.furunov.workers.dev）を通る。
 # 保存すると v4 にコミットされ、Actions がビルドして公開する。
 backend:
   name: github
   repo: FuruNov/FuruNov.github.io
   branch: v4
+  base_url: https://furunov-cms-auth.furunov.workers.dev
 
 # ライブの写真などは public/img に置く
 media_folder: public/img

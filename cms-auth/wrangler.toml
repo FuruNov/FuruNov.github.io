@@ -1,0 +1,10 @@
+# Sveltia CMS の GitHub ログインの中継（sveltia/sveltia-cms-auth 9b51c2d の src/index.js をそのまま使う）
+name = "furunov-cms-auth"
+main = "index.js"
+compatibility_date = "2026-11-11"
+workers_dev = true
+
+[vars]
+ALLOWED_DOMAINS = "furunov.github.io"
+# GitHub App（furunov-site-cms）のクライアント ID。公開してよい値。秘密の鍵は wrangler secret で別に登録する
+GITHUB_CLIENT_ID = "Iv23liPJkI9ehBOmeomD"

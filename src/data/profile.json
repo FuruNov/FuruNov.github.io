@@ -27,8 +27,7 @@
     "fullList": "Full list",
     "blog": "Blog",
     "blogNote": "Written in Japanese",
-    "allPosts": "All posts",
-    "offWork": "Off work"
+    "allPosts": "All posts"
   },
   "ja": {
     "navAbout": "プロフィール",
@@ -58,7 +57,6 @@
     "fullList": "すべての業績",
     "blog": "ブログ",
     "blogNote": "",
-    "allPosts": "すべての記事",
-    "offWork": "研究の外"
+    "allPosts": "すべての記事"
   }
 }

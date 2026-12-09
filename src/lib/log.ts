@@ -1,4 +1,4 @@
-// Log の 5 ページが使う値を src/data/*.json から作る。
+// Hobbies の 5 ページが使う値を src/data/*.json から作る。
 // lives・games・anime-favorites・recent・anime-great は手（CMS）で、songs・anime-seasons は scripts/fetch-data.mjs で更新する
 import livesData from '../data/lives.json';
 import games from '../data/games.json';
@@ -43,12 +43,12 @@ export const gamePlayed = games.played.map((g) => ({ name: g.title, platform: g.
 const songVideo = (s: { videoId: string; mv?: string }) => s.mv ?? s.videoId;
 export const songs = songsData.map((s, i) => ({ rank: i + 1, title: s.title, artist: s.artist, v: songVideo(s), img: thumb(songVideo(s)), href: watch(songVideo(s)) }));
 
-// Log のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
+// Hobbies のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
 export const shelves = [
-  { name: '好きなアニメ', more: `${favWorks} 作品を見る`, moreHref: '/log/anime/', items: animeFavorites.map((w) => yt(w.title, w.pv)) },
-  { name: '好きなゲーム', more: 'ライブラリを見る', moreHref: '/log/game/', items: games.favorites.map((g) => yt(g.title, g.pv)) },
-  { name: '好きな曲', more: `${songsData.length} 曲を見る`, moreHref: '/log/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, songVideo(s))) },
-  { name: '最近見た・遊んだ', more: 'クールごとに見る', moreHref: '/log/anime/', items: recentData.map((r) => yt(r.title, r.pv)) },
+  { name: '好きなアニメ', more: `${favWorks} 作品を見る`, moreHref: '/hobbies/anime/', items: animeFavorites.map((w) => yt(w.title, w.pv)) },
+  { name: '好きなゲーム', more: 'ライブラリを見る', moreHref: '/hobbies/game/', items: games.favorites.map((g) => yt(g.title, g.pv)) },
+  { name: '好きな曲', more: `${songsData.length} 曲を見る`, moreHref: '/hobbies/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, songVideo(s))) },
+  { name: '最近見た・遊んだ', more: 'クールごとに見る', moreHref: '/hobbies/anime/', items: recentData.map((r) => yt(r.title, r.pv)) },
 ].map((s) => ({ ...s, items: s.items.slice(0, 6) }));
 
 export const greatCount = animeGreat.length;

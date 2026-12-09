@@ -15,6 +15,9 @@ const tags = [
 const redirects = {
   ...Object.fromEntries(posts.map((p) => [`/${p}`, `/blog/${p}/`])),
   '/tags': '/blog/',
+  // Log から Hobbies に名前を変えた（2026-12-09）
+  '/log': '/hobbies/',
+  ...Object.fromEntries(['live', 'anime', 'game', 'music'].map((p) => [`/log/${p}`, `/hobbies/${p}/`])),
   ...Object.fromEntries(tags.map((t) => [`/tags/${t}`, '/blog/'])),
 };
 

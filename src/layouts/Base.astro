@@ -5,7 +5,7 @@ import 'katex/dist/katex.min.css';
 interface Props {
   title: string;
   lang?: 'en' | 'ja';
-  current?: 'about' | 'pubs' | 'blog' | 'cv' | 'log';
+  current?: 'about' | 'pubs' | 'blog' | 'cv' | 'hobbies';
   // プロフィールは英語と日本語の 2 ページがあるので、そこだけ言語の切り替えを出す
   otherLang?: { href: string; label: string; code: string };
   description?: string;
@@ -62,8 +62,7 @@ const nav = [
 {footer && (
 <footer lang="en" style="border-top: 1px solid var(--border)">
 <div style="max-width: 1120px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 32px) 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 15px; color: var(--muted)">
-<span>Off work</span>
-<a href="/log/" style="color: var(--link)">Log</a>
+<a href="/hobbies/" style="color: var(--link)">Hobbies</a>
 <a href="https://x.com/nov_sin_k" style="color: var(--link)">X (@nov_sin_k)</a>
 <a href="https://annict.com/@Nov" style="color: var(--link)">Annict</a>
 </div>

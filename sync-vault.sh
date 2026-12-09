@@ -16,7 +16,7 @@ fi
 
 # pCloud の同期の失敗で 0 バイトになったノートがあった（2025-06 の non_convex_sparse_reg.md）。
 # そのまま写すと公開中の記事が空になるので、空の .md があれば写す前に止める
-mapfile -t empty < <(find "$vault" -name '*.md' -size 0 -not -name '.davfs.tmp*')
+mapfile -t empty < <(find "$vault" -name '*.md' -size 0 -not -name '.davfs.tmp*' | sort -u)
 if ((${#empty[@]})); then
   printf '空のノートがあるので止めた（公開版は git show HEAD:content/<名前> で取り出せる）:\n' >&2
   printf '  %s\n' "${empty[@]}" >&2

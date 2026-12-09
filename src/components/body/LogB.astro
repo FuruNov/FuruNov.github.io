@@ -20,8 +20,8 @@ const V = { livesRecent: lives.slice(0, 4), shelves };
 {truthy(s.items) && (<Fragment><div class="lg-thumbs">
 {(s.items ?? []).map((w) => (<Fragment>
 <a href={w.href} title={w.title} style="position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)">
-<img src={w.img} alt={w.title} style="width: 100%; height: 100%; object-fit: cover; display: block">
-<span aria-hidden="true" style="position: absolute; right: 5px; bottom: 5px; width: 18px; height: 13px; border-radius: 3px; background: rgba(0, 0, 0, 0.62); display: flex; align-items: center; justify-content: center"><svg width="7" height="8" viewBox="0 0 7 8"><path d="M0 0 L7 4 L0 8 Z" fill="#fff"></path></svg></span>
+{w.img ? <img src={w.img} alt={w.title} loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block"> : <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px; background: var(--slot); color: var(--text); font-size: 12px; font-weight: 600; line-height: 1.35; text-align: center">{w.title}</span>}
+{!w.noPlay && <span aria-hidden="true" style="position: absolute; right: 5px; bottom: 5px; width: 18px; height: 13px; border-radius: 3px; background: rgba(0, 0, 0, 0.62); display: flex; align-items: center; justify-content: center"><svg width="7" height="8" viewBox="0 0 7 8"><path d="M0 0 L7 4 L0 8 Z" fill="#fff"></path></svg></span>}
 </a>
 </Fragment>))}
 </div></Fragment>)}
@@ -46,7 +46,7 @@ const V = { livesRecent: lives.slice(0, 4), shelves };
 </li>
 </Fragment>))}
 </ul>
-<a href="/hobbies/live/" style="font-size: 15px; color: var(--link)">すべての公演と同人誌即売会を見る</a>
+<a href="/hobbies/live/" style="font-size: 15px; color: var(--link)">これまでのライブ・イベントの一覧</a>
 </section>
 
 </main>

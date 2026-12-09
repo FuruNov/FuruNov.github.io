@@ -170,18 +170,6 @@ collections:
         fields:
           - { name: items, label: 作品名（Annict の表記）, widget: list, root: true }
 
-      - name: recent
-        label: 最近見た・遊んだ（Hobbies のトップの棚）
-        file: src/data/recent.json
-        fields:
-          - name: items
-            label: 作品
-            widget: list
-            root: true
-            fields:
-              - { name: title, label: 作品名, widget: string }
-              - { name: pv, label: PV の YouTube の動画 ID, widget: string }
-
       - name: songs
         label: 好きな曲の曲名と歌い手（順番は YouTube のプレイリストから毎日取得する）
         file: src/data/songs.json

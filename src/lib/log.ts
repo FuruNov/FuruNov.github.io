@@ -1,12 +1,11 @@
 // Hobbies の 5 ページが使う値を src/data/*.json から作る。
-// lives・games・anime-favorites・recent・anime-great は手（CMS）で、songs・anime-seasons は scripts/fetch-data.mjs で更新する
+// lives・games・anime-favorites・anime-great は手（CMS）で、songs・anime-seasons は scripts/fetch-data.mjs で更新する
 import livesData from '../data/lives.json';
 import games from '../data/games.json';
 import animeFavorites from '../data/anime-favorites.json';
 import animeSeasons from '../data/anime-seasons.json';
 import animeGreat from '../data/anime-great.json';
 import songsData from '../data/songs.json';
-import recentData from '../data/recent.json';
 
 const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
@@ -48,7 +47,8 @@ export const shelves = [
   { name: '好きなアニメ', more: `${favWorks} 作品を見る`, moreHref: '/hobbies/anime/', items: animeFavorites.map((w) => yt(w.title, w.pv)) },
   { name: '好きなゲーム', more: 'ライブラリを見る', moreHref: '/hobbies/game/', items: games.favorites.map((g) => yt(g.title, g.pv)) },
   { name: '好きな曲', more: `${songsData.length} 曲を見る`, moreHref: '/hobbies/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, songVideo(s))) },
-  { name: '最近見た・遊んだ', more: 'クールごとに見る', moreHref: '/hobbies/anime/', items: recentData.map((r) => yt(r.title, r.pv)) },
+  // 最新のクールに Annict で見た作品。画像は Annict が持つ公式サイトの画像の URL（無ければ作品名の文字のタイル）
+  { name: '最近見たアニメ', more: 'クールごとに見る', moreHref: '/hobbies/anime/', items: (animeSeasons[0]?.items ?? []).map((w: { title: string; id?: number; image?: string }) => ({ title: w.title, img: w.image?.replace(/^http:/, 'https:') ?? '', href: w.id ? `https://annict.com/works/${w.id}` : 'https://annict.com/@Nov', noPlay: true })) },
 ].map((s) => ({ ...s, items: s.items.slice(0, 6) }));
 
 export const greatCount = animeGreat.length;

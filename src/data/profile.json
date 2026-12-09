@@ -30,7 +30,7 @@
     "themeLabel": "テーマ："
   },
   "en": {
-    "about": "I study inverse problems in which a signal is estimated from its measurements, using sparsity, the property that most of the values are zero. I have proposed block-sparse regularizers that learn from data which coefficients should vanish together, rather than fixing the groups in advance, and nonconvex penalties kept differentiable so that they can be trained by gradient methods and deep unfolding. I am currently working on low-rank approximation of matrices and tensors as well.",
+    "about": "I work on methods that use sparsity to solve inverse problems, where a signal is recovered from measured data. Sparsity means that most of the values are zero. So far I have proposed two kinds of regularizers. The first is a block-sparse regularizer that learns from data which coefficients should vanish together, instead of fixing the groups in advance. The second makes a nonconvex penalty differentiable, so that it can be trained with gradient methods and deep unfolding. I am now also working on low-rank approximation of matrices and tensors.",
     "aff1a": "Ph.D. student",
     "aff1b": "Nagoya Institute of Technology",
     "aff1c": "Yokota Laboratory",
@@ -38,9 +38,9 @@
     "aff2b": "RIKEN AIP",
     "aff2c": "Tensor Learning Team",
     "th1": "Element-wise sparsity",
-    "th1n": "Nonconvex penalties that keep a few coefficients, made differentiable so that they can be trained by gradient methods.",
+    "th1n": "Nonconvex penalties that keep only a few coefficients, made differentiable for gradient-based training.",
     "th2": "Block sparsity",
-    "th2n": "Regularizers for coefficients that vanish in groups, with the groups learned from data rather than fixed in advance, also by deep unfolding.",
+    "th2n": "Regularizers for coefficients that vanish in groups. The groups are found from data, and the regularizers can also be learned by deep unfolding.",
     "th3": "Low-rank approximation",
     "th3n": "Approximating matrices and tensors with a few components.",
     "allPosts": "All posts",

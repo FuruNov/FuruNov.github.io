@@ -1,6 +1,10 @@
 import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+// 原稿の 1 行ごとの改行をそのまま改行にする。Quartz（HardLineBreaks）の頃からこの前提で書いてあり、
+// 無いと参考文献の行などが 1 段落につながる
+import remarkBreaks from 'remark-breaks';
+import sitemap from '@astrojs/sitemap';
 
 // Quartz の頃の URL（/<ファイル名>、/tags/<タグ>）から新しい URL へ転送する。
 // 外部から張られたリンクと検索結果を切らないため。タグのページは無くしたのでブログの一覧へ送る
@@ -25,8 +29,10 @@ export default defineConfig({
   site: 'https://furunov.github.io',
   trailingSlash: 'always',
   redirects,
+  // 転送だけのページ（旧 URL）はサイトマップに入れない
+  integrations: [sitemap({ filter: (page) => !Object.keys(redirects).some((r) => page === `https://furunov.github.io${r}/`) })],
   markdown: {
-    remarkPlugins: [remarkMath],
+    remarkPlugins: [remarkMath, remarkBreaks],
     rehypePlugins: [rehypeKatex],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
   },

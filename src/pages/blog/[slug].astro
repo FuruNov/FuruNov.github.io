@@ -12,9 +12,15 @@ const { Content } = await render(post);
 // CMS の記事の名前はファイル名（拡張子なし）
 const entryName = (post.filePath ?? post.id).split('/').pop()!.replace(/\.mdx?$/, '');
 const d = post.data.date;
+const plain = (post.body ?? '')
+  .replace(/```[\s\S]*?```/g, ' ').replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^#+\s.*$/gm, ' ')
+  .replace(/\$([^$]*)\$/g, '$1').replace(/\\ell/g, 'ℓ').replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '')
+  .replace(/[*_`>#|]/g, '').replace(/\s+/g, ' ').trim();
+const description = post.data.description ?? (plain.length > 150 ? plain.slice(0, 150) + '…' : plain);
 const dateLabel = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 ---
-<Base title={`${post.data.title} | 古橋 敬信`} current="blog" description={post.data.description}>
+<Base title={`${post.data.title} | 古橋 敬信`} current="blog" description={description}>
 <article style="max-width: 720px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div class="cms-head"><h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'">{post.data.title}</h1><EditLink to={`blog/entries/${entryName}`} /></div>

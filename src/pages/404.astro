@@ -1,0 +1,12 @@
+---
+// GitHub Pages は存在しない URL に dist/404.html を返す。無いと GitHub の既定のページが出る
+import Base from '../layouts/Base.astro';
+---
+<Base title="ページが見つかりません | 古橋 敬信">
+  <main lang="ja" style="max-width: 720px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 32px) 96px; line-height: 1.8">
+    <h1>ページが見つかりません</h1>
+    <p>URL が変わったか、ページを削除した可能性があります。</p>
+    <p><a href="/ja/">トップへ</a> ・ <a href="/blog/">ブログの一覧へ</a></p>
+    <p lang="en">Page not found. <a href="/">Go to the top page</a>.</p>
+  </main>
+</Base>

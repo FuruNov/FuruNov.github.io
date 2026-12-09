@@ -15,21 +15,31 @@ if [[ ! -d "$vault" ]]; then
 fi
 
 # pCloud の同期の失敗で 0 バイトになったノートがあった（2025-06 の non_convex_sparse_reg.md）。
-# そのまま写すと公開中の記事が空になるので、空の .md があれば写す前に止める
-mapfile -t empty < <(find "$vault" -name '*.md' -size 0 -not -name '.davfs.tmp*' | sort -u)
+# そのまま写すと公開中の記事が空になるので、空の .md は写さず content/ の版を残す。
+# pCloud のドライブ側で同じ名前のファイルが 2 つ見え、書き戻しても 0 バイトに戻ったので、
+# vault を直すのは pCloud のアプリで行う
+mapfile -t empty < <(cd "$vault" && find . -name '*.md' -size 0 -not -name '.davfs.tmp*' | sed 's#^\./#/#' | sort -u)
+filters=()
 if ((${#empty[@]})); then
-  printf '空のノートがあるので止めた（公開版は git show HEAD:content/<名前> で取り出せる）:\n' >&2
-  printf '  %s\n' "${empty[@]}" >&2
-  exit 1
+  printf '空のノートは写さず、content/ の版を残す:\n' >&2
+  for f in "${empty[@]}"; do
+    printf '  %s\n' "${f#/}" >&2
+    filters+=(--exclude="$f" --filter="P $f")
+  done
 fi
 
 # --delete で vault から消したノートを content/ からも消す。
 # content/bibliography.bib は vault に無いが、消すと過去の版との差分が増えるだけなので残す
 # （引用に使うのはリポジトリ直下の bibliography.bib）
+# memory_bank/ と GEMINI.md は記事を書くための AI 向けの下書き。サイトには出ないが、
+# 公開リポジトリに入ると誰でも読めるので写さない
 rsync -a --delete \
   --exclude='.davfs.tmp*' \
   --exclude='.obsidian/' \
+  --exclude='/memory_bank/' \
+  --exclude='/GEMINI.md' \
   --filter='P bibliography.bib' \
+  "${filters[@]}" \
   "$vault/" "$repo/content/"
 
 git -C "$repo" status --short -- content

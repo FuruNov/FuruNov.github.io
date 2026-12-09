@@ -1,6 +1,8 @@
 ---
 import '../styles/site.css';
 import 'katex/dist/katex.min.css';
+import { ogImage } from '../lib/og';
+import { titlePlain } from '../lib/title';
 
 interface Props {
   title: string;
@@ -11,8 +13,13 @@ interface Props {
   description?: string;
   // プロフィールのページは自前のフッター（今やっていること）を持つ
   footer?: boolean;
+  // リンクのカードの名前（src/lib/og.ts の allCards のキー）。省くとプロフィールのカード
+  og?: string;
 }
-const { title, lang = 'ja', current, otherLang, description, footer = true } = Astro.props;
+const { title, lang = 'ja', current, otherLang, description, footer = true, og } = Astro.props;
+const site = 'https://furunov.github.io';
+const ogTitle = titlePlain(title);
+const ogImg = site + (await ogImage(og ?? (lang === 'en' ? 'top-en' : 'top-ja')));
 // 見出しの言語は日本語のプロフィール（/ja/）だけ日本語にする。ほかのページはモックアップどおり英語
 const navJa = otherLang?.code === 'en';
 const nav = [
@@ -27,8 +34,19 @@ const nav = [
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>{title}</title>
+<title>{ogTitle}</title>
 {description && <meta name="description" content={description} />}
+<meta property="og:title" content={ogTitle} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:type" content={current === 'blog' && Astro.url.pathname !== '/blog/' ? 'article' : 'website'} />
+<meta property="og:url" content={site + Astro.url.pathname} />
+<meta property="og:site_name" content="古橋 敬信 / Takanobu Furuhashi" />
+<meta property="og:locale" content={lang === 'en' ? 'en_US' : 'ja_JP'} />
+<meta property="og:image" content={ogImg} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@furu_nov" />
 <link rel="icon" href="/favicon.png" type="image/png" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />

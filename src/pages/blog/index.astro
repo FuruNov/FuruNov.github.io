@@ -4,4 +4,4 @@ import Blog from '../../components/body/Blog.astro';
 import { listPosts } from '../../lib/posts';
 const posts = await listPosts();
 ---
-<Base title="ブログ | 古橋 敬信" current="blog"><Blog posts={posts} /></Base>
+<Base title="ブログ | 古橋 敬信" current="blog" og="blog"><Blog posts={posts} /></Base>

@@ -2,6 +2,7 @@
 import EditLink from '../../components/EditLink.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { titleHtml } from '../../lib/title';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', (e) => !e.data.draft);
@@ -20,10 +21,10 @@ const plain = (post.body ?? '')
 const description = post.data.description ?? (plain.length > 150 ? plain.slice(0, 150) + '…' : plain);
 const dateLabel = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 ---
-<Base title={`${post.data.title} | 古橋 敬信`} current="blog" description={description}>
+<Base title={`${post.data.title} | 古橋 敬信`} current="blog" description={description} og={`blog-${post.id}`}>
 <article style="max-width: 720px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 14px">
-<div class="cms-head"><h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'">{post.data.title}</h1><EditLink to={`blog/entries/${entryName}`} /></div>
+<div class="cms-head"><h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'" set:html={titleHtml(post.data.title)} /><EditLink to={`blog/entries/${entryName}`} /></div>
 <p style="margin: 0; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 20px">
 <span>{dateLabel}</span>
 {(post.data.tags ?? []).map((t) => <span>{t}</span>)}

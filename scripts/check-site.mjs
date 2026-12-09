@@ -6,6 +6,8 @@
 //    表や固定幅の埋め込みがスマートフォンで横スクロールを生んだまま公開された（2026-12-09）。
 //    パソコンの幅で撮った画面だけを見て確かめた気になっていたので、幅ごとに機械で測る。
 // 3. 画像の読み込み：同じく開いたページで、サイト内の画像が読み込めたか。
+// 4. リンクのカード：各ページに og:image があり、その画像が dist/ にあるか（scripts/og.mjs を build の後に実行する）。
+//    og:image は https://furunov.github.io/ から書く決まりなので、1 の参照の検査には掛からない。
 //
 // 2 と 3 には Chrome が要る。CHROME_PATH か、PATH の google-chrome / chromium を使う。
 // 見つからなければ 1 だけを行い、そのことを表示する（手元では nix shell nixpkgs#chromium で用意する）。
@@ -41,6 +43,11 @@ for (const file of htmlFiles) {
     const abs = clean.startsWith('/') ? clean : path.posix.join(pageUrl, clean);
     if (!exists(abs)) problems.push(`参照切れ: ${pageUrl} → ${ref}`);
   }
+  // 4. リンクのカード。CMS の画面・旧 URL の転送・カードを描くページ（/og/）は除く
+  if (pageUrl.startsWith('/admin/') || pageUrl.startsWith('/og/') || /<meta http-equiv="refresh"/i.test(html)) continue;
+  const og = html.match(/<meta property="og:image" content="https:\/\/furunov\.github\.io(\/[^"]*)"/)?.[1];
+  if (!og) problems.push(`リンクのカードが無い: ${pageUrl}`);
+  else if (!exists(og)) problems.push(`リンクのカードの画像が無い: ${pageUrl} → ${og}（scripts/og.mjs を実行したか）`);
 }
 
 // 2・3 は Chrome があるときだけ
@@ -69,7 +76,7 @@ if (!chrome) {
   const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
   const pages = htmlFiles
     .map((f) => '/' + path.relative(dist, f).split(path.sep).join('/').replace(/index\.html$/, ''))
-    .filter((u) => !u.startsWith('/admin/'))
+    .filter((u) => !u.startsWith('/admin/') && !u.startsWith('/og/'))
     // 旧 URL の転送（/log など）は開いた直後に別のページへ移るので、横幅は測らない
     .filter((u) => !/<meta http-equiv="refresh"/i.test(fs.readFileSync(path.join(dist, u, u.endsWith('.html') ? '' : 'index.html'), 'utf8')));
   for (const width of [320, 390]) {

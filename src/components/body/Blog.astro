@@ -1,5 +1,6 @@
 ---
 import EditLink from '../EditLink.astro';
+import { titleHtml } from '../../lib/title';
 // Blog.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 const props = Astro.props;
 const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
@@ -27,7 +28,7 @@ return { t, nav: navOf('Blog'), groups, showTags: variant === 'topic' };
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
 {(g.items ?? []).map((p) => (<Fragment>
 <li style="display: flex; flex-direction: column; gap: 3px">
-<a href={p.href} style="font-size: 17px; font-weight: 500; line-height: 1.55; color: var(--text); text-decoration: none; font-feature-settings: 'palt'">{p.title}</a>
+<a href={p.href} style="font-size: 17px; font-weight: 500; line-height: 1.55; color: var(--text); text-decoration: none; font-feature-settings: 'palt'" set:html={titleHtml(p.title, false)} />
 <span style="font-size: 14px; color: var(--muted)">{p.ymd}{truthy(V.showTags) && (<Fragment>　{(p.tags ?? []).map((tg) => (<Fragment><a href="#" style="color: var(--link)">{tg.name}</a>{tg.sep}</Fragment>))}</Fragment>)}</span>
 </li>
 </Fragment>))}

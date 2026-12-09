@@ -1,5 +1,6 @@
 ---
 import EditLink from '../EditLink.astro';
+import { titleHtml } from '../../lib/title';
 // Main.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
 import { publications } from '../../data/publications';
 import profile from '../../data/profile.json';
@@ -186,7 +187,7 @@ return { L, t, font: fonts[props.jp ?? 'plex'], otherTheme: dark ? 'light' : 'da
 </div>
 <ul lang="ja" style="list-style: none; margin: 0; padding: 0; font-size: 16px; line-height: 1.6; background: var(--surface); border: 1px solid var(--border); border-radius: 10px">
 {(V.posts ?? []).map((post) => (<Fragment>
-<li style={`padding: 14px 20px; border-top: ${post.rule}; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline`}><a href={post.href} style="color: var(--text); text-decoration: none; flex: 1 1 320px">{post.title}</a><span style="font-size: 14px; color: var(--muted)">{post.date}</span></li>
+<li style={`padding: 14px 20px; border-top: ${post.rule}; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline`}><a href={post.href} style="color: var(--text); text-decoration: none; flex: 1 1 320px" set:html={titleHtml(post.title, false)} /><span style="font-size: 14px; color: var(--muted)">{post.date}</span></li>
 </Fragment>))}
 </ul>
 </section>

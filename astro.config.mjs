@@ -8,6 +8,8 @@ import sitemap from '@astrojs/sitemap';
 // 「，**巨大（数GB）**な」のように、日本語の括弧や句読点に接する ** を太字として閉じる。
 // CommonMark の規則のままだと記号がそのまま表示される
 import remarkCjkFriendly from 'remark-cjk-friendly';
+// 日本語を文節の境目でだけ改行させる（scripts/budoux-integration.mjs の冒頭）
+import budoux from './scripts/budoux-integration.mjs';
 
 // Quartz の頃の URL（/<ファイル名>、/tags/<タグ>）から新しい URL へ転送する。
 // 外部から張られたリンクと検索結果を切らないため。タグのページは無くしたのでブログの一覧へ送る
@@ -32,8 +34,11 @@ export default defineConfig({
   site: 'https://furunov.github.io',
   trailingSlash: 'always',
   redirects,
-  // 転送だけのページ（旧 URL）はサイトマップに入れない
-  integrations: [sitemap({ filter: (page) => !Object.keys(redirects).some((r) => page === `https://furunov.github.io${r}/`) })],
+  // 転送だけのページ（旧 URL）と、リンクのカードを描くページ（/og/、公開しない）はサイトマップに入れない
+  integrations: [
+    sitemap({ filter: (page) => !page.startsWith('https://furunov.github.io/og/') && !Object.keys(redirects).some((r) => page === `https://furunov.github.io${r}/`) }),
+    budoux(),
+  ],
   markdown: {
     remarkPlugins: [remarkMath, remarkBreaks, remarkCjkFriendly],
     rehypePlugins: [rehypeKatex],

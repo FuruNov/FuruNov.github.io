@@ -47,6 +47,11 @@ jobs:
           git commit -m "chore(data): YouTube・Annict のデータを更新する"
           git push
       - run: pnpm build
+      # リンクのカード（OGP の画像）を撮る。各ページの og:image はこの画像を指す
+      - name: Make link cards
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: pnpm og
       # 参照切れ・スマートフォンの幅での横のはみ出し・画像の読み込みを検査し、問題があれば公開しない
       # （scripts/check-site.mjs）。Chrome は GitHub のランナーに入っているものを使う
       - name: Check site

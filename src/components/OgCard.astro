@@ -1,0 +1,137 @@
+---
+import katex from 'katex';
+import type { CardData } from '../lib/og';
+import { titleHtml } from '../lib/title';
+
+// リンクのカード（1200×630）。寸法はカードの幅に対する cqi で書く（1cqi = 12px）。
+// 2026-12-09 のモックアップ（E 案）を写した。scripts/og.mjs がこれを撮って PNG にする
+interface Props { card: CardData; images: Record<string, string> }
+const { card: c, images } = Astro.props;
+
+// 6×6 の行列の各成分の大きさを青の濃さで描く。
+//   スパース: 少数の成分だけが非零で、位置はばらばら
+//   ブロックスパース: 非零の成分が長方形のまとまり単位で現れ、ほかは零
+//   低ランク: 全成分が非零で値は u_i v_j（ランク 1）なので、行と列の縞が重なる
+const glyph = (kind: 'sparse' | 'block' | 'lowrank') => {
+  const N = 6, v: number[] = Array(N * N).fill(0);
+  if (kind === 'block') {
+    const blk: [number, number, number, number, number[]][] = [[0, 2, 1, 4, [.9, .6, .75, .5, .85, .65]], [3, 6, 3, 6, [.7, .95, .55, .8, .6, .9, .75, .5, .85]]];
+    for (const [r0, r1, c0, c1, w] of blk) { let k = 0; for (let r = r0; r < r1; r++) for (let q = c0; q < c1; q++) v[r * N + q] = w[k++ % w.length]; }
+  } else if (kind === 'lowrank') {
+    const u = [1, .25, .8, .1, .6, .9], w = [.95, .2, .7, 1, .15, .55];
+    for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) v[r * N + q] = Math.max(.08, u[r] * w[q]);
+  } else {
+    for (const [i, x] of [[2, .9], [9, .6], [16, 1], [23, .7], [27, .85], [32, .55]]) v[i] = x;
+  }
+  return v.map((x) => (x ? `<i style="background:rgba(30,90,168,${x.toFixed(2)})"></i>` : '<i></i>')).join('');
+};
+
+const svg = (p: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const icons = {
+  anime: svg('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 2-5 2z"/>'),
+  music: svg('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  game: svg('<path d="M6.5 6.5h11a4.5 4.5 0 0 1 4.4 3.6l1 5.2a2.8 2.8 0 0 1-5 2.1L15.6 15H8.4l-2.3 2.4a2.8 2.8 0 0 1-5-2.1l1-5.2a4.5 4.5 0 0 1 4.4-3.6z"/><path d="M7.5 9.2v3.6M5.7 11h3.6"/><circle cx="16.3" cy="9.9" r=".7" fill="#fff"/><circle cx="18.2" cy="11.8" r=".7" fill="#fff"/>'),
+  // ペンライト。光る筒と持ち手と、周りの光
+  live: svg('<rect x="10" y="3" width="4" height="10.5" rx="2"/><path d="M10.6 13.5h2.8l-.4 7.5h-2z"/><path d="M6 5.5l1.6 1M18 5.5l-1.6 1M5.5 10h1.8M18.5 10h-1.8"/>'),
+};
+const tiles: [keyof typeof icons, string, string, string][] = [
+  ['anime', 'アニメ', '#d9822b', 'left:0;top:2%;transform:rotate(-6deg)'],
+  ['music', '曲', '#c0612a', 'left:52%;top:0;transform:rotate(4deg)'],
+  ['game', 'ゲーム', '#b0522a', 'left:3%;top:52%;transform:rotate(4deg)'],
+  ['live', 'ライブ', '#8f4a22', 'left:54%;top:50%;transform:rotate(-5deg)'],
+];
+
+const eq = c.kind === 'post' && c.tex ? katex.renderToString(c.tex, { displayMode: true, output: 'html', throwOnError: false }) : '';
+const img = c.kind === 'post' && c.img ? images[c.img] : undefined;
+// 右上に図があるカードは、見出しの幅を図の手前までに狭める
+const narrow = c.kind === 'post' ? (eq || img ? 'w48' : 'w80') : c.kind === 'pubs' ? 'w60' : c.kind === 'top' ? 'w44' : 'w58';
+---
+<div class:list={['cd', { warm: c.warm }]}>
+<div class="sh">
+<div class:list={['head', narrow]}>
+{c.kind === 'top' && <Fragment><div class="t top1 fit" style="font-size:7.4cqi">{c.title}</div><div class="sub">{c.sub}</div><div class="aff">{c.aff.map((a) => <div>{a}</div>)}</div></Fragment>}
+{c.kind === 'post' && <Fragment><div class="pl">Blog</div><div class="t fit" style="font-size:4.2cqi" set:html={titleHtml(c.title)} /></Fragment>}
+{(c.kind === 'hobby' || c.kind === 'live') && <Fragment><div class="pl">Hobbies</div><div class="t fit" style="font-size:6.4cqi">{c.title}</div></Fragment>}
+{(c.kind === 'pubs' || c.kind === 'cv' || c.kind === 'hobbies' || c.kind === 'blogIndex') && <div class="t" style="font-size:6.4cqi">{c.title}</div>}
+</div>
+
+{c.kind === 'top' && <div class="gx row">{([['sparse', 'スパース', -4], ['block', 'ブロックスパース', 2], ['lowrank', '低ランク', -2]] as const).map(([k, cap, rot]) => <div class="gtile" style={`transform:rotate(${rot}deg)`}><span class="g" set:html={glyph(k)} /><span>{cap}</span></div>)}</div>}
+
+{c.kind === 'pubs' && <div class="pp">{c.papers.map((t) => <div class="pg1"><div class="pt">{t}</div><div style="margin:.6cqi 0">T. Furuhashi et al.</div><div class="col">{[0, 1].map(() => <div>{Array.from({ length: 14 }, () => <div class="ln2" />)}</div>)}</div></div>)}</div>}
+
+{c.kind === 'cv' && <div class="gx" style="width:43%;top:7%;right:9%"><div class="back" /><div class="sheet2 shrink" style="font-size:2.5cqi;padding:2.4cqi 2.8cqi"><div class="cvh">CV</div><div class="cvr">{c.rows.map(([y, w]) => <Fragment><span>{y}</span><span>{w}</span></Fragment>)}</div></div></div>}
+
+{c.kind === 'blogIndex' && <div class="gx" style="width:42%;top:7%;right:8%"><div class="back" /><div class="sheet2 shrink" style="font-size:2.2cqi;padding:2.4cqi 2.8cqi"><div class="cvh">新しい記事</div><div class="bl">{c.posts.map((p) => <div><span>{p.date}</span><b set:html={titleHtml(p.title)} /></div>)}</div></div></div>}
+
+{c.kind === 'post' && eq && <div class="gx" style="width:42%;top:13%"><div class="back" /><div class="sheet2"><div class="eqs fitx" set:html={eq} /></div></div>}
+{c.kind === 'post' && img && <div class="gx" style="width:40%;top:12%"><div class="back" /><div class="sheet2" style="padding:1cqi"><img class="pic" src={img} alt="" /></div></div>}
+
+{c.kind === 'hobbies' && <div class="gx" style="width:33%;top:5%;right:8%;height:62%">{tiles.map(([k, cap, bg, css], i) => <div class="tile" style={`${css};z-index:${i + 1};background:${bg}`}><Fragment set:html={icons[k]} /><span>{cap}</span></div>)}</div>}
+
+{c.kind === 'hobby' && <div class="gx" style="width:24%;top:8%;right:10%;height:58%"><div class="tile big" style={`left:0;top:0;transform:rotate(4deg);background:${tiles.find((t) => t[0] === c.icon)![2]}`}><Fragment set:html={icons[c.icon]} /></div></div>}
+
+{c.kind === 'live' && <div class="gx" style="width:38%;top:5%;height:62%">{c.tickets.slice().reverse().map((t, i) => <div class="ticket" style={[`top:0;left:-4%;transform:rotate(-6deg)`, `top:23%;left:4%;transform:rotate(3deg)`, `top:46%;left:-2%;transform:rotate(-3deg)`][i + 3 - c.tickets.length] + `;z-index:${i + 1}`}><div><b>{t.date}</b>{t.title}</div><div>LIVE</div></div>)}</div>}
+
+<div class="s">
+<span class="av" />
+{c.foot && <span><span class:list={['nm', { st: !c.foot.sub }]}><b>{c.foot.name}</b>{c.foot.en && <i class="en">{c.foot.en}</i>}</span>{c.foot.sub && <span class="sb">{c.foot.sub}</span>}</span>}
+<span class="lg">furunov.github.io</span>
+</div>
+</div>
+</div>
+
+<style is:global>
+html, body { margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; }
+.cd { container-type: inline-size; width: 1200px; height: 630px; position: relative; overflow: hidden; background: #1e5aa8; font-family: 'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif; color: #1c2330; word-break: keep-all; overflow-wrap: anywhere; }
+.cd.warm { background: #c9742a; }
+.sh { position: absolute; inset: 3.2cqi; background: #fff; border-radius: 2cqi; }
+.head { position: absolute; left: 6%; top: 11%; }
+/* モックアップでは本文の枠（カードの 88%）に対する割合だったので、カードに対する割合に直した */
+.w44 { width: 44%; } .w48 { width: 42%; } .w58 { width: 51%; } .w60 { width: 53%; } .w80 { width: 70%; }
+.t { font-weight: 700; line-height: 1.3; font-feature-settings: 'palt'; overflow-wrap: normal; }
+.top1 { white-space: nowrap; }
+.sub { font-size: 3cqi; color: #555e6c; margin-top: 1.4cqi; }
+.aff { font-size: 2.5cqi; margin-top: 4.5cqi; line-height: 1.6; white-space: nowrap; }
+.pl { font-size: 2.6cqi; font-weight: 700; letter-spacing: .02em; color: #1e5aa8; }
+.warm .pl, .warm .lg { color: #b8641c; }
+.s { position: absolute; left: 6%; right: 6%; bottom: 11%; display: flex; align-items: center; gap: 2.2cqi; font-size: 2.5cqi; line-height: 1.5; color: #555e6c; }
+.av { width: 8.5cqi; height: 8.5cqi; border-radius: 50%; flex: none; background: #fff url(/img/research-icon.jpg) center/cover; }
+.s b { color: #1c2330; font-weight: 700; }
+.nm { display: block; white-space: nowrap; }
+.en { font-style: normal; color: #8a93a1; margin-left: .8em; }
+.nm.st .en { display: block; margin-left: 0; }
+.sb { display: block; }
+.lg { margin-left: auto; font-weight: 700; color: #1e5aa8; font-size: 2.6cqi; white-space: nowrap; }
+.gx { position: absolute; right: 7%; top: 12%; width: 31%; isolation: isolate; }
+.gx.row { width: 42%; top: 6%; right: 6%; display: flex; gap: 2cqi; }
+.gtile { flex: 1; background: #fff; border: .25cqi solid #d7dce4; border-radius: 1.2cqi; box-shadow: 0 .6cqi 1.6cqi rgba(0,0,0,.12); padding: 1.4cqi; display: flex; flex-direction: column; gap: 1cqi; font-size: 1.3cqi; color: #555e6c; white-space: nowrap; }
+.g { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4cqi; }
+.g i { aspect-ratio: 1; border-radius: .3cqi; background: #e2e8f0; }
+.back { position: absolute; inset: 0; z-index: 1; background: #fff; border: .25cqi solid #d7dce4; border-radius: .6cqi; transform: translate(14%, 7%) rotate(5deg); }
+.sheet2 { position: relative; z-index: 2; background: #fff; border: .25cqi solid #d7dce4; box-shadow: 0 .6cqi 1.6cqi rgba(0,0,0,.12); border-radius: .6cqi; padding: 2cqi; font-size: 1.75cqi; line-height: 1.35; }
+.cvh { font-weight: 700; font-size: 2.4cqi; border-bottom: .2cqi solid #1e5aa8; padding-bottom: .6cqi; }
+.cvr { display: grid; grid-template-columns: auto 1fr; gap: .5cqi 1.2cqi; align-items: baseline; margin-top: 1cqi; }
+.cvr span { white-space: nowrap; }
+.cvr span:nth-child(odd) { color: #1e5aa8; font-weight: 700; }
+.bl { display: flex; flex-direction: column; gap: 1.2cqi; margin-top: 1.2cqi; }
+.bl span { display: block; color: #1e5aa8; font-weight: 700; font-size: .85em; }
+.bl b { display: block; font-weight: 500; line-height: 1.35; }
+.eqs { display: flex; align-items: center; justify-content: center; aspect-ratio: 1.7 / 1; font-size: 2.7cqi; overflow: hidden; }
+.eqs .katex-display { margin: 0; }
+.pic { display: block; width: 100%; aspect-ratio: 1.6 / 1; object-fit: contain; }
+.pp { position: absolute; right: 10%; top: 3%; width: 23.5%; isolation: isolate; }
+.pg1 { position: relative; z-index: 2; width: 100%; aspect-ratio: 1 / 1.3; overflow: hidden; background: #fff; border: .25cqi solid #d7dce4; box-shadow: 0 .6cqi 1.6cqi rgba(0,0,0,.12); padding: 2cqi; box-sizing: border-box; font-family: 'Times New Roman', serif; font-size: 1.9cqi; line-height: 1.2; text-align: center; color: #111; }
+.pg1 + .pg1 { position: absolute; left: 0; top: 0; transform: translate(18%, 8%) rotate(5deg); z-index: 1; }
+.pt { font-weight: 700; font-size: 1.6cqi; line-height: 1.25; }
+.pg1 .col { display: grid; grid-template-columns: 1fr 1fr; gap: 1cqi; margin-top: 1cqi; }
+.ln2 { height: .5cqi; background: #c8cdd5; margin: .55cqi 0; }
+.tile { position: absolute; width: 46%; aspect-ratio: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .8cqi; padding: 1.4cqi; box-sizing: border-box; border-radius: 1.2cqi; box-shadow: 0 .6cqi 1.6cqi rgba(0,0,0,.14); font-size: 2.2cqi; font-weight: 700; color: #fff; }
+.tile svg { width: 42%; height: auto; }
+.tile.big { width: 100%; aspect-ratio: 1; justify-content: center; }
+.tile.big svg { width: 58%; }
+.ticket { position: absolute; width: 100%; display: grid; grid-template-columns: 1fr 22%; background: #fff6ec; border: .25cqi solid #e8cdb0; border-radius: 1cqi; box-shadow: 0 .6cqi 1.6cqi rgba(0,0,0,.14); font-size: 1.6cqi; color: #5a3a1e; overflow: hidden; }
+.ticket > div { padding: 1.4cqi; }
+.ticket > div + div { border-left: .3cqi dashed #d9a76f; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-weight: 700; letter-spacing: .1em; color: #b8641c; }
+.ticket b { display: block; font-size: 3.2cqi; color: #b8641c; margin-bottom: .6cqi; }
+</style>

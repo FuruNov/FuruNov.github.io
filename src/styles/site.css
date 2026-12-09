@@ -18,7 +18,10 @@
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: 'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif;
-  line-break: strict; word-break: auto-phrase;
+  /* 日本語はビルドで文節の境目に置いた <wbr>（scripts/budoux-integration.mjs）でだけ改行する。
+     auto-phrase は Chrome でしか機能しないので、どのブラウザでも同じになる keep-all にした。
+     区切りの無い長い語が画面からはみ出すときだけ、語の途中で折り返す */
+  line-break: strict; word-break: keep-all; overflow-wrap: break-word;
 }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 

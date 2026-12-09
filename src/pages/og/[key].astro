@@ -1,0 +1,60 @@
+---
+import 'katex/dist/katex.min.css';
+import OgCard from '../../components/OgCard.astro';
+import { allCards, cardHash } from '../../lib/og';
+
+// リンクのカードを描くだけのページ。scripts/og.mjs が撮って /og/<key>-<hash>.png にし、
+// 撮り終えたらこのページは dist から消す（公開しない）
+export async function getStaticPaths() {
+  const cards = await allCards();
+  return Object.entries(cards).map(([key, card]) => ({ params: { key }, props: { card, file: `${key}-${cardHash(card)}.png` } }));
+}
+const { card, file } = Astro.props;
+// 記事の最初の画像（./assets/<名前>）は Vite が処理した URL に置き換える
+const assets = import.meta.glob<{ default: { src: string } }>('../../content/blog/assets/*.{png,jpg,jpeg,gif,webp}', { eager: true });
+const images = Object.fromEntries(Object.entries(assets).map(([p, m]) => [p.split('/').pop()!, m.default.src]));
+---
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<meta name="og-file" content={file} />
+<title>card</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+<OgCard card={card} images={images} />
+<script is:inline>
+  // 長いタイトルは下の段に届かない大きさまで縮め、横に長い数式は紙の幅に収まるまで縮める。
+  // 終わったら撮ってよい合図を出す
+  (async () => {
+    // フォントの読み込みを待ってから幅を測る。document.fonts.ready は Google Fonts のスタイルシートが
+    // 届く前に解決することがあり、代わりのフォントで測って縮め損ねた（2026-12-09）
+    if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
+    const text = document.body.innerText;
+    await Promise.all(['400', '500', '700'].flatMap((w) => [document.fonts.load(`${w} 40px "IBM Plex Sans"`, text), document.fonts.load(`${w} 40px "IBM Plex Sans JP"`, text)]));
+    await document.fonts.ready;
+    const foot = document.querySelector('.s').getBoundingClientRect().top;
+    const head = document.querySelector('.head');
+    // 見出しは、文節の中で折り返さずに枠の幅に収まり、下の段に届かない大きさまで縮める
+    const wide = (t) => t.scrollWidth > t.clientWidth + 1;
+    for (const t of document.querySelectorAll('.fit')) {
+      let px = parseFloat(getComputedStyle(t).fontSize);
+      while ((wide(t) || head.getBoundingClientRect().bottom > foot - 24) && px > 24) { px -= 2; t.style.fontSize = px + 'px'; }
+    }
+    // 年表と記事の一覧の紙は、下の段に届かない大きさまで文字を縮める
+    for (const e of document.querySelectorAll('.shrink')) {
+      let px = parseFloat(getComputedStyle(e).fontSize);
+      while (e.getBoundingClientRect().bottom > foot - 16 && px > 20) { px -= 1; e.style.fontSize = px + 'px'; }
+    }
+    for (const e of document.querySelectorAll('.fitx')) {
+      const k = e.querySelector('.katex-display') ?? e.firstElementChild;
+      const s = Math.min(1, (e.clientWidth - 8) / k.scrollWidth, (e.clientHeight - 8) / k.scrollHeight);
+      if (s < 1) k.style.transform = `scale(${s})`;
+    }
+    document.documentElement.dataset.ready = '1';
+  })();
+</script>
+</body>
+</html>

@@ -5,6 +5,9 @@ import rehypeKatex from 'rehype-katex';
 // 無いと参考文献の行などが 1 段落につながる
 import remarkBreaks from 'remark-breaks';
 import sitemap from '@astrojs/sitemap';
+// 「，**巨大（数GB）**な」のように、日本語の括弧や句読点に接する ** を太字として閉じる。
+// CommonMark の規則のままだと記号がそのまま表示される
+import remarkCjkFriendly from 'remark-cjk-friendly';
 
 // Quartz の頃の URL（/<ファイル名>、/tags/<タグ>）から新しい URL へ転送する。
 // 外部から張られたリンクと検索結果を切らないため。タグのページは無くしたのでブログの一覧へ送る
@@ -32,7 +35,7 @@ export default defineConfig({
   // 転送だけのページ（旧 URL）はサイトマップに入れない
   integrations: [sitemap({ filter: (page) => !Object.keys(redirects).some((r) => page === `https://furunov.github.io${r}/`) })],
   markdown: {
-    remarkPlugins: [remarkMath, remarkBreaks],
+    remarkPlugins: [remarkMath, remarkBreaks, remarkCjkFriendly],
     rehypePlugins: [rehypeKatex],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
   },

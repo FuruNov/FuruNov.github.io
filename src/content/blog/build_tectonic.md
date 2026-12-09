@@ -35,7 +35,7 @@ XeTeX と TexLive を元にして作られています
 以下のコマンドをターミナル上で実行するとインストールできます
 
 ```bash
-**curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh**
+curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh
 ```
 
 次に `tectonic -h` と打って Tectonic のヘルプが出ればインストール成功です
@@ -58,7 +58,7 @@ tectonic -X new myfirstdoc
 ├── src/
 │  ├── _postamble.tex （本文の後に記述）
 │  ├── _preamble.tex （本文の前に記述）
-│  └── **index.tex （本文）**
+│  └── index.tex （本文）
 └── Tectonic.toml （設定ファイル）
 ```
 
@@ -73,7 +73,7 @@ tectonic -X build # cd myfirstdoc/src などで src ディレクトリへ移動�
 ./
 ├── build/
 │  └── default/
-│     └── **default.pdf （生成物）**
+│     └── default.pdf （生成物）
 ├── src/
 │  ├── _postamble.tex
 │  ├──_preamble.tex

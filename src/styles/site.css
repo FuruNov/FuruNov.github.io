@@ -99,3 +99,7 @@ article h1 { overflow-wrap: anywhere; }
 @media (max-width: 600px) { article h1 { font-size: 26px !important; } }
 /* 参考文献の URL や DOI のような長い語も途中で折り返す。幅 320px で 1〜40px はみ出していた */
 .prose p, .prose li, .prose td, .prose th { overflow-wrap: anywhere; }
+/* スマートフォンの幅で表の列が 1〜2 文字ずつ折り返して読めなかった。表は横にスクロールできる（.prose table）ので、
+   見出しは折り返さず、本文の列には最小の幅を持たせる */
+.prose th { white-space: nowrap; }
+.prose td { min-width: 5.5em; }

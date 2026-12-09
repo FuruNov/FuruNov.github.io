@@ -5,3 +5,6 @@ dist
 .obsidian
 
 
+
+# pCloud の WebDAV（davfs2）が書き込み中に作る一時ファイル。git add -A で記事の古い下書きが入った
+.davfs.tmp*

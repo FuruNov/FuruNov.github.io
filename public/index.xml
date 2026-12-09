@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+    <channel>
+      <title>Takanobu Furuhashi</title>
+      <link>https://furunov.github.io</link>
+      <description>Last 10 notes on Takanobu Furuhashi</description>
+      <generator>Quartz -- quartz.jzhao.xyz</generator>
+      <item>
+    <title>non_convex_sparse_reg</title>
+    <link>https://furunov.github.io/non_convex_sparse_reg</link>
+    <guid>https://furunov.github.io/non_convex_sparse_reg</guid>
+    <description></description>
+    <pubDate>Sun, 22 Jun 2025 05:20:08 GMT</pubDate>
+  </item><item>
+    <title>微分可能スパース正則化入門：最急降下法で学習する</title>
+    <link>https://furunov.github.io/differentiable_sparse_reg</link>
+    <guid>https://furunov.github.io/differentiable_sparse_reg</guid>
+    <description>はじめに 機械学習や信号処理の分野では，モデルから重要な特徴だけを抽出し，シンプルで解釈しやすいモデルを構築するために「スパース性」（多くのパラメータがゼロになる性質）が非常に重視されています． 従来，スパース性を実現する代表的な手法として \ell_1 ノルム正則化（Lasso） が広く使われてきました．\ell_1ノルムは強力な手法ですが，原点で「尖っている」ため 微分不可能 である，という大きな課題を抱えています．このため，深層学習で標準的に使われる最急降下法（SGD）やAdamといった勾配ベースの最適化アルゴリズムをそのまま適用できず，近接勾配法やADMMなど，少し複雑な専用のアルゴリ...</description>
+    <pubDate>Sun, 22 Jun 2025 05:16:48 GMT</pubDate>
+  </item><item>
+    <title>特徴空間におけるスパース正則化：潜在的なスパース性の抽出</title>
+    <link>https://furunov.github.io/feature_sparsify</link>
+    <guid>https://furunov.github.io/feature_sparsify</guid>
+    <description>はじめに：なぜ「変換」が重要なのか スパースモデリングは，信号や画像から本質的な情報だけを抽出し，モデルを単純化するための強力なアプローチです．その代表的な手法である\ell_1正則化（Lasso）は，データやモデルパラメータの多くの要素を直接ゼロにすることでスパース性を実現します． しかし，私たちが扱う現実のデータ，例えば風景写真のピクセル値や音声波形などは，それ自体がスパース（多くの要素がゼロ）であることは稀です．このような密なデータに対して，より効果的にスパースモデリングを適用するにはどうすれば良いのでしょうか． その答えの一つが，特徴空間におけるスパース正則化という考え方です．これは，...</description>
+    <pubDate>Sun, 22 Jun 2025 05:16:48 GMT</pubDate>
+  </item><item>
+    <title>最適なブロック構造を学習するブロックスパース正則化：LOP-l2/l1 の紹介</title>
+    <link>https://furunov.github.io/lopl2l1</link>
+    <guid>https://furunov.github.io/lopl2l1</guid>
+    <description>はじめに スパース正則化をご存知でしょうか？機械学習や信号処理でよく使われる手法ですが，それを発展させた手法としてブロックスパース正則化があります． 普通のスパース正則化では \ell_1 ノルムを使って「なるべく多くの要素をゼロにする」ことを目指しますが，ブロックスパース正則化では混合 \ell_2/\ell_1 ノルムという少し変わったノルムを使います．これは，現実の信号やデータには「関連する要素がグループになっている」という構造がしばしば見られるためです． ブロックスパース正則化の利点 この手法の特長は，ブロック構造を適切に設定することで，通常のスパース正則化よりも優れた結果が得られる点...</description>
+    <pubDate>Sun, 22 Jun 2025 05:16:48 GMT</pubDate>
+  </item><item>
+    <title>About Me</title>
+    <link>https://furunov.github.io/</link>
+    <guid>https://furunov.github.io/</guid>
+    <description>Who I am はじめまして，名古屋工業大学大学院 博士後期課程 工学専攻 横田研究室の 古橋 敬信 です． 普段は 機械学習・信号処理 領域の基礎研究に取り組んでいます．特に以下の技術やテーマに関心があります． 構造的スパース正則化 低ランク近似：行列分解，テンソル分解 What this site is about このサイトは，日々の研究開発で得られた技術的な知見，論文や技術調査のメモなどをアウトプットする場です．例えば： 最適なブロック構造を学習するブロックスパース正則化：LOP-l2l1 の紹介 非凸スパース正則化入門：Beyond the L1 Norm 微分可能スパース正則化入...</description>
+    <pubDate>Sun, 22 Jun 2025 01:44:24 GMT</pubDate>
+  </item><item>
+    <title>Julia でニューラルネットワークの可視化：活性化関数による非線形変換の理解</title>
+    <link>https://furunov.github.io/nn_visualization_with_julia</link>
+    <guid>https://furunov.github.io/nn_visualization_with_julia</guid>
+    <description>※ 本記事は2022年に書いた記事を更新したものです．少々情報が古いかもしれません． はじめに ニューラルネットワークの内部で何が起きているのか，想像したことはありますか？ 私自身も当初は「なんとなく学習している」という程度の理解でしたが，こちらのQiita記事で紹介されている可視化を拝見し，大きな気づきを得ました．2次元データが3次元空間で変形され，分類される様子が視覚的に示されており，その仕組みがよく理解できました． この可視化手法をJuliaでも試してみたいと考え，Flux.jlを用いて同様の可視化に挑戦しました．Juliaの数値計算能力とニューラルネットワークの可視化を組み合わせること...</description>
+    <pubDate>Sat, 21 Jun 2025 04:52:46 GMT</pubDate>
+  </item><item>
+    <title>LaTeX Workshop でビルド完了通知を出す（MacOS）</title>
+    <link>https://furunov.github.io/build_notification_on_latex_workshop</link>
+    <guid>https://furunov.github.io/build_notification_on_latex_workshop</guid>
+    <description>※ 本記事は2022年に書いた記事を更新したものです．少々情報が古いかもしれません． はじめに LaTeX で論文や資料を作成していると，「ビルドが終わるまで何度も画面を確認してしまう…」そんな経験はありませんか？ 特に，図表や数式が多い大規模なプロジェクトでは，ビルドに数十秒〜数分かかることも珍しくありません． 本記事では，VSCode（MacOS）の LaTeX Workshop でビルド完了時に自動で通知を出す方法を，実用的な観点から丁寧に解説します． この記事で得られること ビルド完了を見逃さず，作業効率を向上できる Mac の通知センターを活用したスマートなワークフロー 設定のカスタ...</description>
+    <pubDate>Sat, 21 Jun 2025 00:38:17 GMT</pubDate>
+  </item><item>
+    <title>Tectonic で日本語 LaTeX 環境構築</title>
+    <link>https://furunov.github.io/build_tectonic</link>
+    <guid>https://furunov.github.io/build_tectonic</guid>
+    <description>※ 本記事は2022年に書いた記事を更新したものです．少々情報が古いかもしれません． はじめに Tectonic は Rust 製のモダンな LaTeX 組版エンジンです XeTeX と TexLive を元にして作られています ▼ 公式サイト The Tectonic Typesetting System メリット \usepackage で指定したパッケージを自動でインストール ▲ ファイルサイズが巨大な TexLive Full（下記補足）のインストールが不要 文書のビルド（PDF作成）が容易 ▲ わずか数行のコマンドでビルド可能 TexLive ローカル環境で LaTeX を動かすため...</description>
+    <pubDate>Sat, 21 Jun 2025 00:38:17 GMT</pubDate>
+  </item><item>
+    <title>TypeScript と Repl it で Discord Bot を動かしてみる</title>
+    <link>https://furunov.github.io/run_discord_bot_with_ts_and_replit</link>
+    <guid>https://furunov.github.io/run_discord_bot_with_ts_and_replit</guid>
+    <description>※ 本記事は2021年に書いた記事を移植したものです．少々情報が古いかもしれません． 概要 TECHCAFE×TAIR Advent Calenderの20日目です． 本日は TypeScript と Repl.it を用いて，Discord Bot を作成する方法を解説します． この Bot はユーザーが入力したコマンドに対して応答を行います． また，説明にあたって Repl.it のテンプレートを作りました． これを Fork することで，手軽に Bot を動かすことができます． テンプレート ts-disbot-template - TypeScript Repl 使うもの TypeSc...</description>
+    <pubDate>Sat, 21 Jun 2025 00:38:17 GMT</pubDate>
+  </item>
+    </channel>
+  </rss>

@@ -15,7 +15,8 @@ async function getJson(url, headers = {}) {
   return r.json();
 }
 
-// 好きな曲：プレイリストの順（上ほど好き）。曲名と歌い手は手で整えた値を動画 ID で引き継ぎ、
+// 好きな曲：プレイリストの順（上ほど好き）。プレイリストには音源の動画が入るので、曲名・歌い手・表示に使う
+// 公式 MV（mv）は手で整えた値をプレイリストの動画 ID で引き継ぎ、
 // 新しく入った曲だけ動画のタイトルとチャンネル名（「 - Topic」を除く）で埋める
 async function songs() {
   const key = process.env.YOUTUBE_API_KEY, list = process.env.YOUTUBE_PLAYLIST_ID || 'PLP0brogb4xs4';
@@ -71,7 +72,8 @@ async function anime() {
 // 業績：Publications は手で分類する（予稿のあるものだけを載せるため）。researchmap に載っていて
 // publications.ts に無いものを知らせるだけにして、自動では加えない
 async function researchmap() {
-  const known = fs.readFileSync(new URL('publications.ts', DATA), 'utf8').toLowerCase();
+  // 載せた論文と、予稿がないので載せない発表（publications.ts の talkOnlyTitles）のタイトル
+  const known = (fs.readFileSync(new URL('publications.json', DATA), 'utf8') + fs.readFileSync(new URL('publications.ts', DATA), 'utf8')).toLowerCase();
   const items = [];
   for (const type of ['misc', 'published_papers']) {
     const j = await getJson(`https://api.researchmap.jp/takanobu-furuhashi/${type}?limit=100`);

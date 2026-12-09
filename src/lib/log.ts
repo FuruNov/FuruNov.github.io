@@ -39,13 +39,15 @@ export const seasonRows = animeSeasons.map((s) => ({
 export const gameFavs = games.favorites.map((g) => ({ ...yt(g.title, g.pv), meta: (g.platform ? g.platform + '、' : '') + '★' + g.rating }));
 export const gamePlayed = games.played.map((g) => ({ name: g.title, platform: g.platform, rate: g.rating, when: g.when }));
 
-export const songs = songsData.map((s, i) => ({ rank: i + 1, title: s.title, artist: s.artist, v: s.videoId, img: thumb(s.videoId), href: watch(s.videoId) }));
+// 順番はプレイリスト（音源の動画）、表示は公式 MV があればそちら（mv）
+const songVideo = (s: { videoId: string; mv?: string }) => s.mv ?? s.videoId;
+export const songs = songsData.map((s, i) => ({ rank: i + 1, title: s.title, artist: s.artist, v: songVideo(s), img: thumb(songVideo(s)), href: watch(songVideo(s)) }));
 
 // Log のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
 export const shelves = [
   { name: '好きなアニメ', more: `${favWorks} 作品を見る`, moreHref: '/log/anime/', items: animeFavorites.map((w) => yt(w.title, w.pv)) },
   { name: '好きなゲーム', more: 'ライブラリを見る', moreHref: '/log/game/', items: games.favorites.map((g) => yt(g.title, g.pv)) },
-  { name: '好きな曲', more: `${songsData.length} 曲を見る`, moreHref: '/log/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, s.videoId)) },
+  { name: '好きな曲', more: `${songsData.length} 曲を見る`, moreHref: '/log/music/', items: songsData.map((s) => yt(`${s.title}（${s.artist}）`, songVideo(s))) },
   { name: '最近見た・遊んだ', more: 'クールごとに見る', moreHref: '/log/anime/', items: recentData.map((r) => yt(r.title, r.pv)) },
 ].map((s) => ({ ...s, items: s.items.slice(0, 6) }));
 

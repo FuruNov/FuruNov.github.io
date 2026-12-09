@@ -196,3 +196,4 @@ collections:
               - { name: videoId, label: 動画 ID, widget: string }
               - { name: title, label: 曲名, widget: string }
               - { name: artist, label: 歌い手, widget: string }
+              - { name: mv, label: 表示する公式 MV の動画 ID（空ならプレイリストの動画）, widget: string, required: false }

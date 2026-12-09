@@ -49,7 +49,7 @@ export const songs = songsData.map((s) => ({ title: s.title, artist: s.artist, v
 // 作品は発売の古い順（収録アルバムの発売日。Spotify の曲は CMS の発売年）。日付の無い作品は最後
 // 英語だけのアルバム名（Whenever You Need Somebody など）は切らずにそのまま使う
 const workName = (album: string) => {
-  const head = album.split(/[\s　]+(?:[～〜~]|[A-Za-z])/)[0].replace(/\s*サウンドトラック$/, '');
+  const head = album.split(/[\s　]+(?:[～〜~]|[A-Za-z])/)[0].replace(/\s*(?:オリジナル・?)?サウンドトラック$/, '');
   return (/[^\x00-\x7f]/.test(head) ? head : album.trim()) || 'そのほか';
 };
 export const gameMusic: { name: string; img: string; href: string; square?: boolean; released: string; songs: { title: string; href: string }[] }[] = [];

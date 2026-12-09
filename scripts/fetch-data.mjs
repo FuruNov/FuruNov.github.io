@@ -120,7 +120,8 @@ async function spotifySongs() {
   const unescape = (t) => t.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   let filled = 0;
   for (const s of list) {
-    const url = (s.url || '').split('?')[0];
+    // 日本語の画面で共有すると /intl-ja/track/ の形になるので、言語の部分を外す
+    const url = (s.url || '').split('?')[0].replace(/\/intl-[a-z-]+\//i, '/');
     if (!/^https:\/\/open\.spotify\.com\/track\//.test(url)) { log(`spotify: 曲の URL でない（${s.url}）`); continue; }
     const j = await getJson(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
     if (!s.title && j.title) { s.title = j.title; filled++; }

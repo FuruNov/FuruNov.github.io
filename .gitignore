@@ -4,9 +4,4 @@ dist
 .DS_Store
 .obsidian
 
-# pCloud のマウント（davfs）が作る一時ファイル
-.davfs.tmp*
 
-# 記事を書くための AI 向けの下書き（vault にだけ置く）
-src/content/blog/memory_bank/
-src/content/blog/GEMINI.md

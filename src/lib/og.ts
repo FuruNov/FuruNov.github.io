@@ -48,7 +48,7 @@ async function posts() {
 
 const postCard = (p: CollectionEntry<'blog'>): CardData => {
   const body = p.body ?? '';
-  const tex = (p.data as { ogMath?: string }).ogMath ?? firstTex(body);
+  const tex = p.data.ogMath ?? firstTex(body);
   return { kind: 'post', title: p.data.title, date: jaDate(p.data.date), tex, img: tex ? undefined : firstImg(body), foot: { ...JA!, sub: jaDate(p.data.date) }, warm: false };
 };
 

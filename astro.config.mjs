@@ -12,7 +12,7 @@ import remarkCjkFriendly from 'remark-cjk-friendly';
 import budoux from './scripts/budoux-integration.mjs';
 
 // Quartz の頃の URL（/<ファイル名>、/tags/<タグ>）から新しい URL へ転送する。
-// 外部から張られたリンクと検索結果を切らないため。タグのページは無くしたのでブログの一覧へ送る
+// 外部から張られたリンクと検索結果を切らないため。タグはタグのページ（/blog/tags/<タグ>/）へ送る
 const posts = [
   'build_notification_on_latex_workshop', 'build_tectonic', 'differentiable_sparse_reg', 'feature_sparsify',
   'lopl2l1', 'nn_visualization_with_julia', 'non_convex_sparse_reg', 'run_discord_bot_with_ts_and_replit',
@@ -27,7 +27,8 @@ const redirects = {
   // Log から Hobbies に名前を変えた（2026-12-09）
   '/log': '/hobbies/',
   ...Object.fromEntries(['live', 'anime', 'game', 'music'].map((p) => [`/log/${p}`, `/hobbies/${p}/`])),
-  ...Object.fromEntries(tags.map((t) => [`/tags/${t}`, '/blog/'])),
+  // Discord-Bot は今は「Discord Bot」というタグ。Repl.it は今の記事のタグにも同じ名前がある
+  ...Object.fromEntries(tags.map((t) => [`/tags/${t}`, `/blog/tags/${t === 'Discord-Bot' ? 'Discord Bot' : t}/`])),
 };
 
 export default defineConfig({

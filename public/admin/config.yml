@@ -39,6 +39,8 @@ collections:
       - { name: date, label: 公開日, widget: datetime, time_format: false, format: YYYY-MM-DD }
       - { name: tags, label: タグ, widget: list, required: false }
       - { name: description, label: 説明, widget: text, required: false, hint: 検索結果やリンクの共有で出る 1〜2 文 }
+      - { name: thumbnail, label: サムネイル, widget: image, required: false, hint: ブログの一覧に出す画像。空なら、タグから決めた図か分野の名前を出す }
+      - { name: ogMath, label: カードの数式, widget: string, required: false, hint: "リンクを貼ったときのカードに出す数式（$ は付けない）。空なら本文の最初の $…$ を出す" }
       - { name: draft, label: 下書き, widget: boolean, default: false, hint: オンの間は公開しない }
       - { name: written, label: 書いた年, widget: number, value_type: int, required: false, hint: 移す前に別の場所で書いた記事だけ。一覧ではこの年を出す }
       - { name: body, label: 本文, widget: markdown }

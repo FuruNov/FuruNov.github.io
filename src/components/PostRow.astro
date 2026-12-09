@@ -1,0 +1,33 @@
+---
+import type { PostItem } from '../lib/posts';
+import { titleHtml } from '../lib/title';
+
+// ブログの一覧とタグのページの 1 行。サムネイルは 16:9 で、タイトルと日付の 2 行の高さに収める
+interface Props { post: PostItem }
+const { post: p } = Astro.props;
+
+// 業績の図と同じ 12×6 の点。要素ごとはまばらな点、ブロックは長方形の 2 つのまとまり
+const dots = (() => {
+  if (p.thumb.kind !== 'glyph') return [];
+  const on = new Set<number>();
+  if (p.thumb.shape === 'block') {
+    for (const [r0, r1, c0, c1] of [[1, 5, 1, 4], [0, 3, 7, 10]]) for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) on.add(r * 12 + c);
+  } else {
+    let x = p.thumb.seed;
+    while (on.size < 7) { x = (x * 9301 + 49297) % 233280; on.add(Math.floor((x / 233280) * 72)); }
+  }
+  return Array.from({ length: 72 }, (_, i) => on.has(i));
+})();
+const ymd = p.date.replace(/-/g, '.');
+---
+<li class="post-row">
+<span class="post-th" aria-hidden="true">
+{p.thumb.kind === 'img' && <img src={p.thumb.src} alt="" loading="lazy" decoding="async" />}
+{p.thumb.kind === 'glyph' && <span class="post-gl">{dots.map((d) => <span class={d ? 'on' : undefined} />)}</span>}
+{p.thumb.kind === 'text' && <span class="post-tt">{p.thumb.label}</span>}
+</span>
+<span class="post-tx">
+<a href={p.href} class="post-ti" set:html={titleHtml(p.title, false)} />
+<span class="post-dt">{ymd}</span>
+</span>
+</li>

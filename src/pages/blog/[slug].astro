@@ -2,34 +2,75 @@
 import EditLink from '../../components/EditLink.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { titleHtml } from '../../lib/title';
+import { titleHtml, titlePlain } from '../../lib/title';
+import { plainText, tagHref } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', (e) => !e.data.draft);
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 // CMS の記事の名前はファイル名（拡張子なし）
 const entryName = (post.filePath ?? post.id).split('/').pop()!.replace(/\.mdx?$/, '');
 const d = post.data.date;
-const plain = (post.body ?? '')
-  .replace(/```[\s\S]*?```/g, ' ').replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/<[^>]+>/g, ' ')
-  .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^#+\s.*$/gm, ' ')
-  .replace(/\$([^$]*)\$/g, '$1').replace(/\\ell/g, 'ℓ').replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '')
-  .replace(/[*_`>#|]/g, '').replace(/\s+/g, ' ').trim();
+const plain = plainText(post.body ?? '');
 const description = post.data.description ?? (plain.length > 150 ? plain.slice(0, 150) + '…' : plain);
 const dateLabel = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+
+// 目次（2026-12-09 にモックアップの A 案に決めた）。大見出しと中見出しの 2 段まで。
+// 記事は # を大見出しに使っているので、段は記事の中のいちばん浅い見出しから数える。
+// 見出しの文は原稿から取り、数式は文字にする（headings の text は KaTeX の描画の文が混ざるため）
+const src = (post.body ?? '').replace(/```[\s\S]*?```/g, '').split('\n').filter((l) => /^#{1,6}\s/.test(l)).map((l) => l.replace(/^#+\s+/, '').trim());
+const top = Math.min(...headings.map((h) => h.depth));
+const toc = headings
+  .map((h, i) => ({ slug: h.slug, depth: h.depth - top, text: titlePlain(src.length === headings.length ? src[i] : h.text) }))
+  .filter((h) => h.depth <= 1);
+// 節が 3 つ未満の記事には出さない
+const showToc = toc.filter((h) => h.depth === 0).length >= 3;
 ---
 <Base title={`${post.data.title} | 古橋 敬信`} current="blog" description={description} og={`blog-${post.id}`}>
-<article style="max-width: 720px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 24px">
+<div class:list={['post-page', { 'has-toc': showToc }]}>
+<article style="display: flex; flex-direction: column; gap: 24px; min-width: 0">
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div class="cms-head"><h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'" set:html={titleHtml(post.data.title)} /><EditLink to={`blog/entries/${entryName}`} /></div>
-<p style="margin: 0; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 20px">
+<p style="margin: 0; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
 <span>{dateLabel}</span>
-{(post.data.tags ?? []).map((t) => <span>{t}</span>)}
+{(post.data.tags ?? []).length > 0 && <span style="display: flex; flex-wrap: wrap; gap: 8px">{(post.data.tags ?? []).map((t) => <a class="tag" href={tagHref(t)}>{t}</a>)}</span>}
 </p>
 </div>
+{showToc && (
+<details class="toc-top">
+<summary>目次（{toc.filter((h) => h.depth === 0).length} 節）</summary>
+<ol>{toc.map((h) => <li class={h.depth ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+</details>
+)}
 <div class="prose"><Content /></div>
 </article>
+{showToc && (
+<nav class="toc-side" aria-label="目次">
+<p>目次</p>
+<ol>{toc.map((h) => <li class={h.depth ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+</nav>
+)}
+</div>
+<script>
+  // 目次の無い記事では links が空なので何もしない。
+  // Astro は条件式の中の <script> と、レイアウトの外に置いた <script> をページに入れないので、ここに置いている
+  // 今読んでいる節に色を付ける（パソコンの幅の右の列だけ）。画面の上から 1/4 の位置を過ぎた最後の見出しを選ぶ
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-side a')];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((e): e is HTMLElement => !!e);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = innerHeight / 4;
+    let cur = -1;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= y) cur = i; });
+    links.forEach((a, i) => a.toggleAttribute('aria-current', i === cur));
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+  // スマートフォンの目次は、節を選んだら閉じる
+  for (const a of document.querySelectorAll('.toc-top a')) a.addEventListener('click', () => a.closest('details')?.removeAttribute('open'));
+</script>
 </Base>

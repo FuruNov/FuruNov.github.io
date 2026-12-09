@@ -1,38 +1,138 @@
 ---
 import EditLink from '../EditLink.astro';
-import { titleHtml } from '../../lib/title';
-// Blog.dc.html から変換した。色は CSS 変数（src/styles/site.css）を使う
-const props = Astro.props;
-const truthy = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
-const V = (() => {
+import PostRow from '../PostRow.astro';
+import type { PostItem } from '../../lib/posts';
 
-const { theme = 'light' } = props;
-const dark = theme === 'dark';
-const t = new Proxy({}, { get: (_, k) => `var(--${String(k)})` });
-const navOf = (cur) => ['About', 'Publications', 'Blog', 'CV'].map((label) => ({ label, style: 'font-size: 16px; text-decoration: none; ' + (label === cur ? 'font-weight: 700; color: ' + t.text : 'color: ' + t.muted) }));
-const posts = (props.posts ?? []).map(({ title, date, tags, topic, href }) => ({ title, href, date, ymd: date.replace(/-/g, '.'), year: date.slice(0, 4), tags: tags.map((name, i) => ({ name, sep: i < tags.length - 1 ? '、' : '' })), topic }));
-const variant = props.variant ?? 'year';
-const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
-const groups = variant === 'topic'
-? [['research', 'スパース正則化'], ['dev', '開発メモ']].map(([k, label]) => ({ label, items: sorted.filter((p) => p.topic === k) }))
-: [...new Set(sorted.map((p) => p.year))].map((y) => ({ label: y, items: sorted.filter((p) => p.year === y) }));
-return { t, nav: navOf('Blog'), groups, showTags: variant === 'topic' };
-
-})();
+// ブログの一覧。年ごとに並べ、上の検索欄で絞り込む（2026-12-09 にモックアップの A 案に決めた）。
+// 検索は /blog/search.json（タイトル・タグ・本文）を最初に打ったときに読み、一覧の行をその場で隠す。
+// JavaScript が無効でも一覧はそのまま読める
+interface Props { posts: PostItem[] }
+const posts = Astro.props.posts ?? [];
+const years = [...new Set(posts.map((p) => p.date.slice(0, 4)))];
 ---
-<main lang="ja" style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 32px">
+<main lang="ja" style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 28px">
 <div class="cms-head"><h1 style="margin: 0; font-size: 32px; font-weight: 700">ブログ</h1><EditLink to="blog" /><EditLink to="blog/new" label="新しい記事" /></div>
-{(V.groups ?? []).map((g) => (<Fragment>
-<section class="pg-row" style="padding-top: 14px; border-top: 1px solid var(--border)">
-<h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.6">{g.label}</h2>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
-{(g.items ?? []).map((p) => (<Fragment>
-<li style="display: flex; flex-direction: column; gap: 3px">
-<a href={p.href} style="font-size: 17px; font-weight: 500; line-height: 1.55; color: var(--text); text-decoration: none; font-feature-settings: 'palt'" set:html={titleHtml(p.title, false)} />
-<span style="font-size: 14px; color: var(--muted)">{p.ymd}{truthy(V.showTags) && (<Fragment>　{(p.tags ?? []).map((tg) => (<Fragment><a href="#" style="color: var(--link)">{tg.name}</a>{tg.sep}</Fragment>))}</Fragment>)}</span>
-</li>
-</Fragment>))}
+<form class="post-search" role="search" action="/blog/" method="get">
+<label for="post-q" class="visually-hidden">記事を探す</label>
+<input id="post-q" name="q" type="search" placeholder="記事を探す（タイトル・本文・タグ）" autocomplete="off" />
+<p id="post-count" class="post-count" aria-live="polite" hidden></p>
+</form>
+<p id="post-none" class="post-none" hidden>当たる記事がありません。<a href="/blog/" id="post-all">すべての記事を見る</a></p>
+{years.map((y) => (
+<section class="pg-row post-year" style="padding-top: 14px; border-top: 1px solid var(--border)">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.6">{y}</h2>
+<ul class="post-list">
+{posts.filter((p) => p.date.startsWith(y)).map((p) => <PostRow post={p} />)}
 </ul>
 </section>
-</Fragment>))}
+))}
 </main>
+<script>
+  // 検索。日本語は単語に区切らず文字の並びで探す（「ブロック」で「ブロックスパース」にも当たる）。
+  // 全角と半角、大文字と小文字は区別しない
+  type Doc = { href: string; title: string; tags: string[]; text: string };
+  const ZWSP = '\u200b';
+  // 1 文字ずつ NFKC と小文字にし、元の文の位置を覚えておく。本文には改行の位置として ZWSP が入っている
+  // （search.json.ts）ので、探すときは飛ばす
+  const index = (s: string) => {
+    let t = '';
+    const at: number[] = [];
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === ZWSP) continue;
+      const c = s[i].normalize('NFKC').toLowerCase();
+      for (const _ of c) at.push(i);
+      t += c;
+    }
+    return { t, at };
+  };
+  const norm = (s: string) => index(s).t;
+  const find = (s: string, w: string) => {
+    const { t, at } = index(s);
+    const i = t.indexOf(w);
+    return i < 0 ? null : [at[i], at[i + w.length - 1] + 1] as const;
+  };
+  const q = document.getElementById('post-q') as HTMLInputElement;
+  const count = document.getElementById('post-count')!;
+  const none = document.getElementById('post-none')!;
+  const rows = [...document.querySelectorAll<HTMLLIElement>('.post-row')];
+  let docs: Map<string, Doc> | undefined;
+  const load = async () => {
+    docs ??= new Map((await (await fetch('/blog/search.json')).json() as Doc[]).map((d) => [d.href, d]));
+    return docs;
+  };
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const mark = (s: string, w: string) => {
+    const r = find(s, w);
+    return r ? esc(s.slice(0, r[0])) + '<mark>' + esc(s.slice(r[0], r[1])) + '</mark>' + esc(s.slice(r[1])) : esc(s);
+  };
+  const snippet = (text: string, w: string) => {
+    const r = find(text, w);
+    if (!r) return '';
+    const a = Math.max(0, r[0] - 24), b = Math.min(text.length, r[1] + 40);
+    return (a > 0 ? '…' : '') + mark(text.slice(a, b), w) + (b < text.length ? '…' : '');
+  };
+  // タイトルの印は CSS の Highlight で付ける。タイトルの HTML（文節の区切りの <wbr> と KaTeX）を書き換えないため
+  const hl = typeof Highlight === 'function' && 'highlights' in CSS ? new Highlight() : null;
+  if (hl) CSS.highlights.set('post-hit', hl);
+  const highlightIn = (el: Element, w: string) => {
+    if (!hl) return;
+    const nodes: Text[] = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest('.katex') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    while (walk.nextNode()) nodes.push(walk.currentNode as Text);
+    const all = nodes.map((n) => n.data).join('');
+    const r = find(all, w);
+    if (!r) return;
+    const pos = (k: number): [Text, number] => { for (const n of nodes) { if (k <= n.data.length) return [n, k]; k -= n.data.length; } return [nodes.at(-1)!, nodes.at(-1)!.data.length]; };
+    const range = new Range();
+    range.setStart(...pos(r[0]));
+    range.setEnd(...pos(r[1]));
+    hl.add(range);
+  };
+  const run = async (raw: string) => {
+    const w = norm(raw.trim());
+    hl?.clear();
+    for (const r of rows) { r.hidden = false; r.querySelector('.post-hit')?.remove(); }
+    if (!w) { count.hidden = true; none.hidden = true; for (const s of document.querySelectorAll<HTMLElement>('.post-year')) s.hidden = false; return; }
+    const d = await load();
+    if (norm(q.value.trim()) !== w) return;
+    let n = 0;
+    for (const r of rows) {
+      const a = r.querySelector<HTMLAnchorElement>('.post-ti')!;
+      const doc = d.get(a.getAttribute('href')!);
+      if (!doc) { r.hidden = true; continue; }
+      const inTitle = norm(doc.title).includes(w);
+      const tag = doc.tags.find((t) => norm(t).includes(w));
+      const body = snippet(doc.text, w);
+      r.hidden = !(inTitle || tag || body);
+      if (r.hidden) continue;
+      n++;
+      if (inTitle) highlightIn(a, w);
+      const html = !inTitle && !body && tag ? 'タグ: ' + mark(tag, w) : body;
+      if (html) {
+        const hit = document.createElement('span');
+        hit.className = 'post-hit';
+        hit.innerHTML = html;
+        r.querySelector('.post-tx')!.append(hit);
+      }
+    }
+    for (const s of document.querySelectorAll<HTMLElement>('.post-year')) s.hidden = !s.querySelector('.post-row:not([hidden])');
+    count.hidden = n === 0;
+    count.textContent = `${n} 件`;
+    none.hidden = n > 0;
+  };
+  // 検索語は URL（/blog/?q=…）に残す。打ち始めで履歴を 1 つ積み、打っている間は置き換えるので、
+  // 戻るボタンで検索の前の一覧に戻れる
+  let pushed = false;
+  q.addEventListener('input', () => {
+    const v = q.value.trim();
+    const url = v ? `/blog/?q=${encodeURIComponent(v)}` : '/blog/';
+    if (v && !pushed) { history.pushState(null, '', url); pushed = true; } else history.replaceState(null, '', url);
+    if (!v) pushed = false;
+    run(v);
+  });
+  q.form!.addEventListener('submit', (e) => { e.preventDefault(); run(q.value); });
+  document.getElementById('post-all')!.addEventListener('click', (e) => { e.preventDefault(); q.value = ''; history.replaceState(null, '', '/blog/'); pushed = false; run(''); q.focus(); });
+  const fromUrl = () => { q.value = new URLSearchParams(location.search).get('q') ?? ''; pushed = !!q.value; run(q.value); };
+  addEventListener('popstate', fromUrl);
+  fromUrl();
+</script>

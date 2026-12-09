@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostRow from '../../../components/PostRow.astro';
+import { listPosts, tagCounts, tagHref } from '../../../lib/posts';
+
+// タグごとのページ（/blog/tags/<タグ>/）。2026-12-09 にモックアップの A 案に決めた。
+// Quartz の頃の /tags/<タグ> もここへ転送する（astro.config.mjs）
+export async function getStaticPaths() {
+  const posts = await listPosts();
+  return tagCounts(posts).map(([tag]) => ({ params: { tag }, props: { tag } }));
+}
+const { tag } = Astro.props;
+const posts = await listPosts();
+const hits = posts.filter((p) => p.tags.includes(tag));
+const others = tagCounts(posts).filter(([t]) => t !== tag);
+---
+<Base title={`${tag} | ブログ | 古橋 敬信`} current="blog" og="blog" description={`「${tag}」のタグが付いた記事（${hits.length} 本）`}>
+<main lang="ja" style="max-width: 880px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 32px) 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 15px; color: var(--muted)"><a href="/blog/" style="color: var(--link)">ブログ</a> / タグ</p>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.3">{tag}</h1>
+<p style="margin: 0; font-size: 15px; color: var(--muted)">{hits.length} 本の記事</p>
+</div>
+<ul class="post-list" style="padding-top: 14px; border-top: 1px solid var(--border)">
+{hits.map((p) => <PostRow post={p} />)}
+</ul>
+{others.length > 0 && (
+<section style="display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border)">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">ほかのタグ</h2>
+<ul class="tag-list">
+{others.map(([t, n]) => <li><a href={tagHref(t)}>{t}<span>{n}</span></a></li>)}
+</ul>
+</section>
+)}
+</main>
+</Base>

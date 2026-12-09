@@ -106,3 +106,67 @@ article h1 { overflow-wrap: anywhere; }
    見出しは折り返さず、本文の列には最小の幅を持たせる */
 .prose th { white-space: nowrap; }
 .prose td { min-width: 5.5em; }
+
+/* ブログの一覧（src/components/PostRow.astro、body/Blog.astro）。サムネイルは 16:9 で、
+   タイトルと日付の 2 行の高さに収める（2026-12-09 のモックアップの A 案） */
+.post-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.post-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; }
+.post-row[hidden], .post-year[hidden] { display: none; }
+.post-th { width: 88px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--slot); display: flex; align-items: center; justify-content: center; }
+.post-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.post-tt { font-size: 11px; font-weight: 700; color: var(--muted); padding: 0 4px; text-align: center; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.post-gl { display: grid; grid-template-columns: repeat(12, 5px); grid-auto-rows: 5px; gap: 1px; }
+.post-gl span { background: var(--dot0, var(--border)); border-radius: 1px; }
+.post-gl span.on { background: var(--link); }
+.post-tx { display: flex; flex-direction: column; gap: 3px; }
+.post-ti { font-size: 17px; font-weight: 500; line-height: 1.55; color: var(--text); text-decoration: none; font-feature-settings: 'palt'; }
+.post-ti:hover { text-decoration: underline; }
+.post-dt { font-size: 14px; color: var(--muted); }
+.post-hit { font-size: 14px; color: var(--muted); line-height: 1.6; }
+.post-hit mark { background: color-mix(in srgb, var(--link) 22%, transparent); color: inherit; }
+/* ::highlight に対応しないブラウザでも上の行が無効にならないように、別のルールにする */
+::highlight(post-hit) { background-color: color-mix(in srgb, var(--link) 22%, transparent); }
+.post-search { display: flex; flex-direction: column; gap: 8px; }
+.post-search input { font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); width: 100%; max-width: 480px; box-sizing: border-box; }
+.post-search input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.post-count, .post-none { margin: 0; font-size: 15px; color: var(--muted); }
+.post-none a { color: var(--link); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) {
+  .post-row { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+  .post-th { width: 72px; }
+  .post-gl { grid-template-columns: repeat(12, 4px); grid-auto-rows: 4px; }
+  .post-tt { font-size: 9px; }
+  .post-ti { font-size: 16px; }
+}
+
+/* タグ（記事のページの日付の横と、タグのページの「ほかのタグ」） */
+.tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-list a, a.tag { display: inline-flex; align-items: baseline; gap: 6px; min-height: 32px; padding: 4px 12px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.tag-list a:hover, a.tag:hover { border-color: var(--link); color: var(--link); }
+.tag-list a span { color: var(--muted); font-size: 13px; }
+
+/* 記事のページと目次（2026-12-09 のモックアップの A 案）。パソコンでは右の列に置いてスクロールしても見せ、
+   スマートフォンでは本文の上に畳んで置く。右の列の分だけ記事の枠を広げ、本文の幅は 640 px ほどにする */
+.post-page { max-width: 720px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 32px) 96px; }
+.post-page.has-toc { max-width: 960px; display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 48px; align-items: start; }
+.prose :is(h1, h2, h3, h4) { scroll-margin-top: 16px; }
+.toc-side { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 14px; line-height: 1.5; padding-left: 14px; border-left: 1px solid var(--border); }
+.toc-side p { margin: 0 0 8px; font-weight: 700; color: var(--text); }
+.toc-side ol, .toc-top ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.toc-side a, .toc-top a { color: var(--muted); text-decoration: none; display: block; }
+.toc-side li.sub, .toc-top li.sub { padding-left: 1em; font-size: 0.93em; }
+.toc-side a:hover, .toc-top a:hover { color: var(--link); }
+.toc-side a[aria-current] { color: var(--link); font-weight: 600; }
+.toc-top { display: none; border: 1px solid var(--border); border-radius: 8px; padding: 0 14px; font-size: 15px; }
+.toc-top summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--text); }
+.toc-top[open] summary { border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+.toc-top ol { padding-bottom: 12px; line-height: 1.5; }
+@media (max-width: 1000px) {
+  .post-page.has-toc { max-width: 720px; display: block; }
+  .toc-side { display: none; }
+  .toc-top { display: block; }
+}
+/* 検索で本文の抜き出しが付くと行が高くなるので、サムネイルを上にそろえる */
+.post-row:has(.post-hit) { align-items: start; }
+.post-row:has(.post-hit) .post-th { margin-top: 4px; }

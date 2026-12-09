@@ -1,6 +1,6 @@
 {
   "ja": {
-    "about": "信号処理と機械学習のための、構造をもつスパース正則化を研究しています。どの係数をまとめてゼロにすべきかをモデルが自分で見つける方法と、非凸のスパース罰則を微分できる形に保って勾配法で学習できるようにする方法が、主な研究です。行列やテンソルの低ランク分解にも関心があります。",
+    "about": "観測したデータから元の信号を推定する逆問題を、スパース性（多くの値がゼロになる性質）を使って解く方法を研究しています。これまでに、どの係数をまとめてゼロにするかを前もって決めずにデータから定めるブロックスパース正則化と、非凸の罰則を微分できる形にして勾配法や深層展開で学習できるようにする正則化を提案しました。現在は、行列やテンソルの低ランク近似にも取り組んでいます。",
     "aff1a": "博士後期課程",
     "aff1b": "名古屋工業大学",
     "aff1c": "横田研究室",
@@ -30,7 +30,7 @@
     "themeLabel": "テーマ："
   },
   "en": {
-    "about": "I study structured sparse regularization for signal processing and machine learning. Much of my work asks how a model can find out which coefficients should vanish together, and how to keep nonconvex sparse penalties differentiable so that they can be trained with gradient methods. I am also interested in low-rank matrix and tensor factorization.",
+    "about": "I study inverse problems in which a signal is estimated from its measurements, using sparsity, the property that most of the values are zero. I have proposed block-sparse regularizers that learn from data which coefficients should vanish together, rather than fixing the groups in advance, and nonconvex penalties kept differentiable so that they can be trained by gradient methods and deep unfolding. I am currently working on low-rank approximation of matrices and tensors as well.",
     "aff1a": "Ph.D. student",
     "aff1b": "Nagoya Institute of Technology",
     "aff1c": "Yokota Laboratory",

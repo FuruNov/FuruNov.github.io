@@ -34,9 +34,9 @@ tags:
 
 - **自然画像のエッジ成分**：写真によってエッジの出現位置は異なります
     <div style="display: flex; gap: 12px; justify-content: center; align-items: flex-start;">
-    <img src="assets/house_edge.png" alt="画像1" style="width: 30%; max-width: 200px;">
-    <img src="assets/monarch_color_256_edge.png" alt="画像2" style="width: 30%; max-width: 200px;">
-    <img src="assets/peppers_color_edge.png" alt="画像3" style="width: 30%; max-width: 200px;">
+    <img src="/blog/img/house_edge.png" alt="画像1" style="width: 30%; max-width: 200px;">
+    <img src="/blog/img/monarch_color_256_edge.png" alt="画像2" style="width: 30%; max-width: 200px;">
+    <img src="/blog/img/peppers_color_edge.png" alt="画像3" style="width: 30%; max-width: 200px;">
     </div>
 - **フェーズドアレイ気象レーダー**：観測条件によって周波数パターンが変動します
 - **動画像の前景成分**：動的物体の形状や位置は時間とともに変化します

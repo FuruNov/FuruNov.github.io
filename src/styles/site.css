@@ -90,3 +90,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-
   .site-links { grid-column: 1 / -1; gap: 13px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 8px; }
   .site-links a { font-size: 15px; }
 }
+/* 本文の表・埋め込み・長いタイトルを画面の幅に収める。収めないとスマートフォンで横にスクロールできてしまう
+   （表は 676px、Desmos の埋め込みは width="500" の固定）。表は表の中だけを横にずらせるようにする */
+.prose, .prose > * { min-width: 0; max-width: 100%; }
+.prose table { display: block; overflow-x: auto; }
+.prose iframe { width: 100%; max-width: 500px; height: auto; aspect-ratio: 1 / 1; }
+article h1 { overflow-wrap: anywhere; }
+@media (max-width: 600px) { article h1 { font-size: 26px !important; } }

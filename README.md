@@ -20,7 +20,7 @@ pnpm build      # dist/ に書き出す
 | CV | `src/data/cv.json` | CMS |
 | ライブ・即売会、ゲーム、好きなアニメ | `src/data/lives.json` など | CMS |
 | 好きな曲とゲーム音楽の順番、アニメのクールごとの一覧 | `src/data/songs.json`、`src/data/game-songs.json`、`src/data/anime-seasons.json` | 毎日の Actions が YouTube と Annict から取得する |
-| Spotify にしか無いゲーム音楽 | `src/data/game-songs-spotify.json` | CMS で曲の URL と作品名を入れる。曲名とジャケットは毎日の Actions が Spotify の oEmbed から取る（Web API は Premium が要るので使わない） |
+| Spotify にしか無いゲーム音楽 | `src/data/game-songs-spotify.json` | CMS で曲の URL を入れる。曲名・ジャケット・収録アルバム・発売日は、毎日の Actions が Spotify の oEmbed と曲のページの公開情報から取る（Web API は Premium が要るので使わない） |
 
 CMS は `/admin/`（Sveltia CMS）。「GitHub でサインイン」でログインし、保存すると v4 にコミットされる。
 ログインは GitHub App（furunov-site-cms、このリポジトリの Contents の読み書きだけ）と、Cloudflare Workers の中継

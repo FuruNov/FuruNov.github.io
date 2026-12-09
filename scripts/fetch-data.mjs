@@ -112,16 +112,27 @@ async function gameSongs() {
   write('game-songs.json', next);
   log(`game-songs: ${next.length} 曲${added.length ? `（新しい曲 ${added.length}：${added.map((s) => `${s.title}（${s.album || '作品名なし'}）`).join('、')}）` : ''}`);
 }
-// ゲーム音楽のうち Spotify にしか無い曲：CMS で曲の URL と作品名を入れ、曲名とジャケットは oEmbed で取る。
-// Spotify の Web API は、2026-03 から作った人が Premium でないと動かないので使わない。oEmbed は認証が要らない
+// ゲーム音楽のうち Spotify にしか無い曲：CMS で曲の URL を入れ、曲名・ジャケットは oEmbed から、
+// 収録アルバムと発売日は曲のページの公開情報（og:description の「作者 · アルバム · Song · 年」と music:release_date）から取る。
+// Spotify の Web API は、2026-03 から作った人が Premium でないと動かないので使わない。どちらも認証が要らない
 async function spotifySongs() {
   const list = read('game-songs-spotify.json');
+  const unescape = (t) => t.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   let filled = 0;
   for (const s of list) {
-    if (!/^https:\/\/open\.spotify\.com\//.test(s.url || '')) { log(`spotify: URL が Spotify のものでない（${s.url}）`); continue; }
-    const j = await getJson(`https://open.spotify.com/oembed?url=${encodeURIComponent(s.url.split('?')[0])}`);
+    const url = (s.url || '').split('?')[0];
+    if (!/^https:\/\/open\.spotify\.com\/track\//.test(url)) { log(`spotify: 曲の URL でない（${s.url}）`); continue; }
+    const j = await getJson(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
     if (!s.title && j.title) { s.title = j.title; filled++; }
     if (j.thumbnail_url) s.image = j.thumbnail_url;
+    if (!s.album || !s.released) {
+      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64)' } });
+      const html = r.ok ? await r.text() : '';
+      const desc = html.match(/<meta property="og:description" content="([^"]*)"/)?.[1] ?? '';
+      const parts = unescape(desc).split(' · ');
+      if (!s.album && parts.length >= 4) s.album = parts.slice(1, -2).join(' · ');
+      if (!s.released) s.released = html.match(/<meta name="music:release_date" content="(\d{4}-\d{2}-\d{2})"/)?.[1] ?? '';
+    }
   }
   write('game-songs-spotify.json', list);
   log(`spotify: ${list.length} 曲${filled ? `（曲名を ${filled} 曲取得した）` : ''}`);

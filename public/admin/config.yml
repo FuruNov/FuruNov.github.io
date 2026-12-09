@@ -202,7 +202,7 @@ collections:
               - { name: released, label: 発売日（毎日の取得で入れる。作品の並びに使う）, widget: string, required: false }
 
       - name: game-songs-spotify
-        label: ゲーム音楽のうち Spotify にしか無い曲（YouTube の曲の後に、この順で並ぶ）
+        label: ゲーム音楽のうち Spotify にしか無い曲
         file: src/data/game-songs-spotify.json
         fields:
           - name: items
@@ -210,8 +210,9 @@ collections:
             widget: list
             root: true
             fields:
-              - { name: url, label: Spotify の曲の URL（共有の「曲のリンクをコピー」）, widget: string }
-              - { name: work, label: 作品名（例：モンスターハンター）, widget: string }
-              - { name: year, label: 発売年（作品を発売順に並べるのに使う。例：2004）, widget: number, required: false }
-              - { name: title, label: 曲名（空なら毎日の取得で Spotify から入れる）, widget: string, required: false }
-              - { name: image, label: ジャケットの画像の URL（毎日の取得で入れる。触らなくてよい）, widget: string, required: false }
+              - { name: url, label: Spotify の曲の URL（「シェア」→「曲のリンクをコピー」）, widget: string }
+              - { name: work, label: 作品名（空なら収録アルバム名から作る。まとめ方を変えたいときだけ入れる）, widget: string, required: false }
+              - { name: title, label: 曲名（毎日の取得で入れる）, widget: string, required: false }
+              - { name: album, label: 収録アルバム（毎日の取得で入れる）, widget: string, required: false }
+              - { name: released, label: 発売日（毎日の取得で入れる。作品の並びに使う）, widget: string, required: false }
+              - { name: image, label: ジャケットの画像の URL（毎日の取得で入れる）, widget: string, required: false }

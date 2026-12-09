@@ -18,7 +18,7 @@ pnpm build      # dist/ に書き出す
 | プロフィールの文章 | `src/data/profile.json` | CMS |
 | 業績（予稿のあるものだけ） | `src/data/publications.json` | CMS。予稿のない発表は CV の Talks に書く |
 | CV | `src/data/cv.json` | CMS |
-| ライブ・即売会、ゲーム、好きなアニメ、最近の棚 | `src/data/lives.json` など | CMS |
+| ライブ・即売会、ゲーム、好きなアニメ | `src/data/lives.json` など | CMS |
 | 好きな曲とゲーム音楽の順番、アニメのクールごとの一覧 | `src/data/songs.json`、`src/data/game-songs.json`、`src/data/anime-seasons.json` | 毎日の Actions が YouTube と Annict から取得する |
 | Spotify にしか無いゲーム音楽 | `src/data/game-songs-spotify.json` | CMS で曲の URL と作品名を入れる。曲名とジャケットは毎日の Actions が Spotify の oEmbed から取る（Web API は Premium が要るので使わない） |
 

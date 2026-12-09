@@ -51,6 +51,24 @@
     "links": []
   },
   {
+    "kind": "dom",
+    "year": 2026,
+    "shape": "block",
+    "title": "Deep Unfolded Latent Optimally Partitioned-ℓ2/ℓ1 Networks for Data-driven Block-Sparse Recovery",
+    "authors": "T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota",
+    "venue": "The 29th Meeting on Image Recognition and Understanding (MIRU 2026)",
+    "links": []
+  },
+  {
+    "kind": "dom",
+    "year": 2025,
+    "shape": "sparse",
+    "title": "WEEP: A Differentiable Nonconvex Sparse Regularizer via Weakly-Convex Envelope",
+    "authors": "T. Furuhashi, H. Hontani, Q. Zhao, T. Yokota",
+    "venue": "The 40th Signal Processing Symposium (SIPS 2025)",
+    "links": []
+  },
+  {
     "kind": "pre",
     "year": 2026,
     "featured": true,

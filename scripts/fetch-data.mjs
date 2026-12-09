@@ -87,7 +87,27 @@ async function researchmap() {
   log(unknown.length ? `researchmap: Publications に無い業績 ${unknown.length} 件（予稿があれば publications.ts に加える）：\n- ${unknown.join('\n- ')}` : 'researchmap: 新しい業績なし');
 }
 
-for (const [name, f] of [['songs', songs], ['anime', anime], ['researchmap', researchmap]]) {
+// ゲーム音楽：好きな曲と別のプレイリスト。歌の無い曲が多いので、歌い手の代わりに収録アルバム（作品名）を持つ。
+// YouTube Music の音源の動画は、説明文の 3 段落目がアルバム名（Provided to YouTube by … / 曲名 · 作者 / アルバム / ℗ …）
+async function gameSongs() {
+  const key = process.env.YOUTUBE_API_KEY, list = process.env.YOUTUBE_GAME_PLAYLIST_ID || 'PLXhOV7okuelY';
+  if (!key) return log('game-songs: YOUTUBE_API_KEY が無いので飛ばした');
+  const old = new Map(read('game-songs.json').map((s) => [s.videoId, s]));
+  const items = []; let page = '';
+  do {
+    const j = await getJson(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${list}&key=${key}${page ? '&pageToken=' + page : ''}`);
+    items.push(...j.items); page = j.nextPageToken;
+  } while (page);
+  const album = (d) => { const p = (d || '').split(/\n\s*\n/); return /^Provided to YouTube/.test(p[0] || '') ? (p[2] || '').trim() : ''; };
+  const next = items
+    .map((it) => it.snippet)
+    .filter((s) => s.resourceId?.videoId && s.title !== 'Deleted video' && s.title !== 'Private video')
+    .map((s) => old.get(s.resourceId.videoId) ?? { videoId: s.resourceId.videoId, title: s.title, album: album(s.description) });
+  const added = next.filter((s) => !old.has(s.videoId));
+  write('game-songs.json', next);
+  log(`game-songs: ${next.length} 曲${added.length ? `（新しい曲 ${added.length}：${added.map((s) => `${s.title}（${s.album || '作品名なし'}）`).join('、')}）` : ''}`);
+}
+for (const [name, f] of [['songs', songs], ['game-songs', gameSongs], ['anime', anime], ['researchmap', researchmap]]) {
   try { await f(); } catch (e) { log(`${name}: 取得に失敗したので前回のデータのまま（${e.message}）`); }
 }
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.map((s) => s + '\n').join(''));

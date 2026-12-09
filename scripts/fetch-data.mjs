@@ -44,7 +44,7 @@ async function anime() {
   const works = [];
   for (const status of ['watching', 'watched']) {
     for (let page = 1; ; page++) {
-      const j = await getJson(`https://api.annict.com/v1/me/works?filter_status=${status}&fields=id,title,season_name,season_name_text&per_page=50&page=${page}&sort_season=desc`, { Authorization: `Bearer ${token}` });
+      const j = await getJson(`https://api.annict.com/v1/me/works?filter_status=${status}&fields=id,title,season_name,season_name_text,images&per_page=50&page=${page}&sort_season=desc`, { Authorization: `Bearer ${token}` });
       works.push(...j.works);
       if (!j.next_page) break;
     }
@@ -56,7 +56,7 @@ async function anime() {
   for (const w of works) {
     if (!w.season_name) continue;
     if (!bySeason.has(w.season_name)) bySeason.set(w.season_name, []);
-    if (!bySeason.get(w.season_name).some((x) => x.title === w.title)) bySeason.get(w.season_name).push({ title: w.title, fav: great.has(w.title) });
+    if (!bySeason.get(w.season_name).some((x) => x.title === w.title)) bySeason.get(w.season_name).push({ title: w.title, fav: great.has(w.title), id: w.id, image: w.images?.recommended_url || w.images?.facebook?.og_image_url || '' });
   }
   const seasons = [...bySeason.entries()]
     .sort((a, b) => key(b[0]) - key(a[0]))

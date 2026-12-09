@@ -40,7 +40,7 @@ export const gamePlayed = games.played.map((g) => ({ name: g.title, platform: g.
 
 // 順番はプレイリスト（音源の動画）、表示は公式 MV があればそちら（mv）
 const songVideo = (s: { videoId: string; mv?: string }) => s.mv ?? s.videoId;
-export const songs = songsData.map((s, i) => ({ rank: i + 1, title: s.title, artist: s.artist, v: songVideo(s), img: thumb(songVideo(s)), href: watch(songVideo(s)) }));
+export const songs = songsData.map((s) => ({ title: s.title, artist: s.artist, v: songVideo(s), img: thumb(songVideo(s)), href: watch(songVideo(s)) }));
 
 // Hobbies のトップの棚。1 行（6 本）に収め、残りは「〜を見る」の先のページに出す
 export const shelves = [

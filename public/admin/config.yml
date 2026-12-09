@@ -58,7 +58,6 @@ collections:
               - { name: th2n, label: テーマ 2 の説明, widget: string }
               - { name: th3, label: テーマ 3, widget: string }
               - { name: th3n, label: テーマ 3 の説明, widget: string }
-              - { name: nowBuildV, label: 作っているもの（空なら出さない）, widget: string, required: false }
           - { name: en, label: 英語, widget: object, fields: *profileFields }
 
       - name: cv

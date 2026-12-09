@@ -53,7 +53,3 @@ export const shelves = [
 
 export const greatCount = animeGreat.length;
 
-// プロフィールの「見ているアニメ」「遊んでいるゲーム」。最新のクールの先頭 2 作品と、最後に遊んだゲーム
-const latest = animeSeasons[0];
-export const nowWatching = latest ? latest.items.slice(0, 2).map((w) => w.title).join('、') + (latest.count > 2 ? ` ほか ${latest.count - 2} 作品` : '') : '';
-export const nowPlaying = games.played[0]?.title ?? '';

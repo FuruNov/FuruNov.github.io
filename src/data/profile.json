@@ -28,13 +28,7 @@
     "blog": "Blog",
     "blogNote": "Written in Japanese",
     "allPosts": "All posts",
-    "nowBuild": "Building",
-    "nowWatch": "Watching",
-    "nowPlay": "Playing",
-    "offWork": "Off work",
-    "nowBuildV": "",
-    "nowWatchV": "[Latest cour from Annict]",
-    "nowPlayV": "[Most played recently, from Steam]"
+    "offWork": "Off work"
   },
   "ja": {
     "navAbout": "プロフィール",
@@ -65,12 +59,6 @@
     "blog": "ブログ",
     "blogNote": "",
     "allPosts": "すべての記事",
-    "nowBuild": "作っているもの",
-    "nowWatch": "見ているアニメ",
-    "nowPlay": "遊んでいるゲーム",
-    "offWork": "研究の外",
-    "nowBuildV": "",
-    "nowWatchV": "［Annict の最新のクール］",
-    "nowPlayV": "［Steam で最近いちばん遊んだもの］"
+    "offWork": "研究の外"
   }
 }

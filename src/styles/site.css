@@ -32,14 +32,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-
 .lg-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
 .lg-thumbs-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 12px; }
 /* Publications・ブログ・CV は見出しの列の幅だけが違う */
-/* ゲーム音楽：作品のジャケットと曲名の一覧の組を並べる */
-.gm-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px 28px; }
-.gm-work { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: start; }
+/* ゲーム音楽：作品のジャケットと、「、」でつないだ曲名の組を並べる（曲数で高さが変わらないように） */
+.gm-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px 28px; }
+.gm-work { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; }
 .pg-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; }
 .pg-row.wide { grid-template-columns: 140px minmax(0, 1fr); }
 @media (max-width: 600px) {
   .gm-works { grid-template-columns: minmax(0, 1fr); }
-  .gm-work { grid-template-columns: 104px minmax(0, 1fr); }
+  .gm-work { grid-template-columns: 96px minmax(0, 1fr); }
   .lg-row, .lg-year, .lg-feat { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .lg-label { flex-direction: row; align-items: baseline; gap: 12px; }
   .lg-cols { grid-template-columns: minmax(0, 1fr); }

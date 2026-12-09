@@ -28,8 +28,8 @@ const V = { songs, gameMusic };
 <div class="gm-works">
 {V.gameMusic.map((g) => (<div class="gm-work">
 <a href={g.href} title={g.name} style="display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)"><img src={g.img} alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block"></a>
-<div style="min-width: 0"><div style="font-size: 15px; font-weight: 600; margin-bottom: 4px">{g.name}</div>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px">{g.songs.map((s) => (<li><a href={s.href} style="color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px">{s.title}</a></li>))}</ul></div>
+<div style="min-width: 0"><div style="font-size: 15px; font-weight: 600; margin-bottom: 2px">{g.name}</div>
+<div style="font-size: 14px; line-height: 1.55">{g.songs.map((s, i) => (<Fragment>{i > 0 && <span style="color: var(--muted)">、</span>}<a href={s.href} style="color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px">{s.title}</a></Fragment>))}</div></div>
 </div>))}
 </div>
 </section>)}

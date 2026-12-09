@@ -52,7 +52,8 @@ for (const s of gameSongsData as { videoId: string; title: string; album: string
   const name = workName(s.album);
   let g = gameMusic.find((x) => x.name === name);
   if (!g) gameMusic.push((g = { name, img: thumb(s.videoId), href: watch(s.videoId), songs: [] }));
-  g.songs.push({ title: s.title, href: watch(s.videoId) });
+  // 曲名の英語の副題（「輝く針の小人族　～ Little Princess」の「～ Little Princess」）は省く。折り返して縦に伸びるため
+  g.songs.push({ title: s.title.split(/[\s　]+[～〜~]\s*(?=[A-Za-z0-9])/)[0], href: watch(s.videoId) });
 }
 export const gameSongCount = gameSongsData.length;
 

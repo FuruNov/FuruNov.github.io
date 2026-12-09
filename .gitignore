@@ -9,3 +9,6 @@ tsconfig.tsbuildinfo
 private/
 .replit
 replit.nix
+
+# pCloud のマウント（davfs）が作る一時ファイル
+.davfs.tmp*

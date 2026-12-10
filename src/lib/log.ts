@@ -26,7 +26,9 @@ const row = (e: { date: string; where?: string; photo?: string }, i: number) => 
 };
 export const lives = [...livesData.lives].sort((a, b) => b.date.localeCompare(a.date)).map(row);
 // 即売会もライブと同じ行の形にそろえ、年ごとに新しい順で混ぜる
-const fairRows = livesData.fairs.map((e) => ({ ...row({ date: e.date }, 0), title: `${e.title}（${e.note}）`, where: '即売会', venue: '', photo: '', noPhoto: true, tile: 'var(--fairbg)', tileText: 'var(--fairtext)', whereStyle: 'color: var(--muted)' }));
+// 公式の画像（カタログの表紙など）があれば写真の欄に出し、無ければ即売会の色の日付のタイルにする
+type Fair = { date: string; title: string; note: string; photo?: string; alt?: string; photoPos?: string; link?: string };
+const fairRows = (livesData.fairs as Fair[]).map((e) => ({ ...row({ date: e.date }, 0), title: `${e.title}（${e.note}）`, where: '即売会', venue: '', photo: e.photo ?? '', alt: e.alt ?? '', photoPos: e.photoPos, link: e.link, noPhoto: !e.photo, tile: 'var(--fairbg)', tileText: 'var(--fairtext)', whereStyle: 'color: var(--muted)' }));
 const all = [...lives, ...fairRows].sort((a, b) => b.date.localeCompare(a.date));
 export const liveYears = [...new Set(all.map((e) => e.date.slice(0, 4)))].map((year) => ({ year, items: all.filter((e) => e.date.startsWith(year)) }));
 

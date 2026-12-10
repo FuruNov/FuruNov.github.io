@@ -173,6 +173,10 @@ collections:
               - { name: date, label: 日付, widget: datetime, time_format: false, format: YYYY-MM-DD }
               - { name: title, label: 名前, widget: string }
               - { name: note, label: 補足, widget: string, hint: "例: 学園アイドルマスターの同人誌即売会" }
+              - { name: photo, label: 写真, widget: image, required: false, hint: 公式の画像（カタログの表紙など）の URL }
+              - { name: alt, label: 写真の説明, widget: string, required: false }
+              - { name: photoPos, label: 写真の切り抜き位置, widget: select, options: [center, left, right], required: false }
+              - { name: link, label: 公式ページ, widget: string, required: false, hint: 名前を押したときに開く URL }
 
       - name: games
         label: ゲーム

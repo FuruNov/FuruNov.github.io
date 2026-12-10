@@ -38,7 +38,7 @@ const V = { livesRecent: lives.slice(0, 4), shelves };
 <ul class="lg-cols" style="list-style: none; margin: 0; padding: 0">
 {(V.livesRecent ?? []).map((e) => (<Fragment>
 <li style="display: flex; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border)">
-{truthy(e.photo) && (<Fragment><img src={e.photo} alt={e.alt} style="flex: 0 0 auto; width: 72px; height: 54px; object-fit: cover; border-radius: 4px"></Fragment>)}
+{truthy(e.photo) && (<Fragment><img src={e.photo} alt={e.alt} loading="lazy" style={`flex: 0 0 auto; width: 72px; height: 54px; object-fit: cover; object-position: ${e.photoPos || 'center'}; border-radius: 4px`}></Fragment>)}
 {truthy(e.noPhoto) && (<Fragment><span aria-hidden="true" style={`flex: 0 0 auto; width: 72px; height: 54px; border-radius: 4px; background: ${e.tile}; color: ${e.tileText}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums`}>{e.md}</span></Fragment>)}
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <span style="display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; color: var(--muted)"><span style="font-variant-numeric: tabular-nums">{e.ymd}</span><span style={e.whereStyle}>{e.where}</span><span>{e.venue}</span></span>

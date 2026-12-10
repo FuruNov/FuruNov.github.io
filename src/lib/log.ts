@@ -16,9 +16,10 @@ const yt = (title: string, id: string) => ({ title, img: thumb(id), href: watch(
 // 写真のない公演は日付を大きく出す。タイルの色は 3 色を順に使う
 const tiles = ['var(--tile1)', 'var(--tile2)', 'var(--tile3)'];
 const row = (e: { date: string; where?: string; photo?: string }, i: number) => {
-  const d = new Date(e.date + 'T00:00:00+09:00');
+  // Date を通さず文字列から月と日を取る。Actions は UTC で動くので、JST の 0 時を getDate() で読むと前の日になった
+  const [, m, d] = e.date.split('-').map(Number);
   return {
-    ...e, ymd: e.date.replace(/-/g, '.'), md: `${d.getMonth() + 1}.${d.getDate()}`, noPhoto: !e.photo,
+    ...e, ymd: e.date.replace(/-/g, '.'), md: `${m}.${d}`, noPhoto: !e.photo,
     tile: tiles[i % 3], tileText: 'var(--body)',
     whereStyle: e.where === '現地' ? 'color: var(--text); font-weight: 600' : '',
   };

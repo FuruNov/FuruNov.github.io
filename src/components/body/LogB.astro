@@ -17,7 +17,7 @@ const V = { livesRecent: lives.slice(0, 4), shelves };
 <h2 style="margin: 0; font-size: 22px; font-weight: 700">作品</h2>
 {(V.shelves ?? []).map((s) => (<Fragment>
 <div class="lg-row" style="padding-top: 12px; border-top: 1px solid var(--border)">
-<div class="lg-label"><strong style="font-size: 15px; font-weight: 600">{s.name}</strong><a href={s.moreHref} style="font-size: 13px; color: var(--link)">{s.more}</a>{s.edit && <EditLink to={s.edit} />}</div>
+<div class="lg-label"><strong style="font-size: 15px; font-weight: 600">{s.name}</strong><a href={s.moreHref} style="font-size: 13px; color: var(--link); white-space: nowrap">もっと見る</a>{s.edit && <EditLink to={s.edit} />}</div>
 {truthy(s.items) && (<Fragment><div class="lg-thumbs">
 {(s.items ?? []).map((w) => (<Fragment>
 <a href={w.href} title={w.title} style="position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--border)">

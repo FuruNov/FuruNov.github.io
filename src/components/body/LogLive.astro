@@ -18,11 +18,11 @@ const V = { years: liveYears };
 <ul style="list-style: none; margin: 0; padding: 0">
 {(y.items ?? []).map((e) => (<Fragment>
 <li style="display: grid; grid-template-columns: 72px minmax(0, 1fr) max-content; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border)">
-{truthy(e.photo) && (<Fragment><img src={e.photo} alt={e.alt} style="width: 72px; height: 54px; object-fit: cover; border-radius: 4px"></Fragment>)}
+{truthy(e.photo) && (<Fragment><img src={e.photo} alt={e.alt} loading="lazy" style={`width: 72px; height: 54px; object-fit: cover; object-position: ${e.photoPos || 'center'}; border-radius: 4px`}></Fragment>)}
 {truthy(e.noPhoto) && (<Fragment><span aria-hidden="true" style={`width: 72px; height: 54px; border-radius: 4px; background: ${e.tile}; color: ${e.tileText}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums`}>{e.md}</span></Fragment>)}
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <span style="display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; color: var(--muted)"><span style="font-variant-numeric: tabular-nums">{e.ymd}</span><span>{e.venue}</span></span>
-<strong style="font-size: 15px; font-weight: 600; line-height: 1.45; font-feature-settings: 'palt'">{e.title}</strong>
+<strong style="font-size: 15px; font-weight: 600; line-height: 1.45; font-feature-settings: 'palt'">{e.link ? <a href={e.link} rel="noopener" style="color: inherit">{e.title}</a> : e.title}</strong>
 </div>
 <span style={`font-size: 13px; white-space: nowrap; ${e.whereStyle}`}>{e.where}</span>
 </li>

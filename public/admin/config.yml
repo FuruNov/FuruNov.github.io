@@ -160,6 +160,8 @@ collections:
               - { name: venue, label: 会場, widget: string, required: false }
               - { name: photo, label: 写真, widget: image, required: false, hint: 人と座席が写っていないもの。公式の画像なら URL を入れてもよい }
               - { name: alt, label: 写真の説明, widget: string, required: false, hint: "画像が読めない人のための説明。例: 公式のキービジュアル" }
+              - { name: photoPos, label: 写真の切り抜き位置, widget: select, options: [center, left, right], required: false, hint: 横長の画像で人物が端にあるときに選ぶ }
+              - { name: link, label: 公式ページ, widget: string, required: false, hint: 公演名を押したときに開く URL }
           - name: fairs
             label: 同人誌即売会
             label_singular: 即売会

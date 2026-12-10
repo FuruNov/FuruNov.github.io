@@ -77,8 +77,10 @@
       "title": "月ノ美兎 1st ワンマンライブ「月ノ美兎は箱の中」",
       "where": "配信",
       "venue": "",
-      "photo": "",
-      "alt": ""
+      "photo": "https://event.nijisanji.app/tsukino_hakononaka/ogp/ogp.png",
+      "alt": "公式のキービジュアル",
+      "photoPos": "right",
+      "link": "https://event.nijisanji.app/tsukino_hakononaka/"
     }
   ],
   "fairs": [

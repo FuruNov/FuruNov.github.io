@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LaTeX Workshop でビルド完了通知を出す（MacOS） | 古橋 敬信</title><meta name="description" content="※ 本記事は2022年に書いた記事を更新したものです．少々情報が古いかもしれません． LaTeX で論文や資料を作成していると，「ビルドが終わるまで何度も画面を確認してしまう…」そんな経験はありませんか？ 特に，図表や数式が多い大規模なプロジェクトでは，ビルドに数十秒〜数分かかることも珍しくありませ…"><meta property="og:title" content="LaTeX Workshop でビルド完了通知を出す（MacOS） | 古橋 敬信"><meta property="og:description" content="※ 本記事は2022年に書いた記事を更新したものです．少々情報が古いかもしれません． LaTeX で論文や資料を作成していると，「ビルドが終わるまで何度も画面を確認してしまう…」そんな経験はありませんか？ 特に，図表や数式が多い大規模なプロジェクトでは，ビルドに数十秒〜数分かかることも珍しくありませ…"><meta property="og:type" content="article"><meta property="og:url" content="https://furunov.github.io/blog/build_notification_on_latex_workshop/"><meta property="og:site_name" content="古橋 敬信 / Takanobu Furuhashi"><meta property="og:locale" content="ja_JP"><meta property="og:image" content="https://furunov.github.io/og/blog-build_notification_on_latex_workshop-150768db14.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@furu_nov"><link rel="icon" href="/favicon.png" type="image/png"><link rel="sitemap" href="/sitemap-index.xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet"><link rel="alternate" type="application/rss+xml" title="Blog" href="/rss.xml"><!-- Quartz の頃から使っている Google アナリティクスのタグを引き継ぐ --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DL7EDZTE63"></script><script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-DL7EDZTE63");</script><!-- 描画の前にテーマを決めて、ライトからダークへのちらつきを防ぐ --><script>
+  (() => {
+    const saved = localStorage.getItem('theme');
+    const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+  })();
+</script><link rel="stylesheet" href="/_astro/Base.Cm09xdPo.css"><link rel="stylesheet" href="/_astro/og.BNLSuGWh.css"></head><body><header style="background: var(--surface); border-bottom: 1px solid var(--border)"><!-- スマートフォンの幅では、名前とテーマのボタンを 1 行目、リンクを 2 行目に置く（site.css の .site-nav）。
+     リンクの行は折り返さずに横へずらせるようにする。折り返すと高さが 2 倍近くになるため --><nav lang="en" class="site-nav"><a href="/" class="site-name">Takanobu Furuhashi</a><div class="site-links"><a href="/">About</a><a href="/publications/">Publications</a><a href="/blog/" aria-current="page">Blog</a><a href="/cv/">CV</a></div><button type="button" id="theme-toggle" aria-label="Switch theme"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button></nav></header><div class="post-page has-toc"><article style="display: flex; flex-direction: column; gap: 24px; min-width: 0"><div style="display: flex; flex-direction: column; gap: 14px"><div class="cms-head"><h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'">LaTeX Workshop で<wbr>ビルド完了通知を<wbr>出す<wbr>（MacOS）</h1><a class="cms-edit" hidden href="/admin/#/collections/blog/entries/build_notification_on_latex_workshop"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg>編集</a></div><p style="margin: 0; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span>2025年6月20日</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><a class="tag" href="/blog/tags/LaTeX/">LaTeX</a><a class="tag" href="/blog/tags/VSCode/">VSCode</a><a class="tag" href="/blog/tags/MacOS/">MacOS</a></span></p></div><details class="toc-top"><summary>目次<wbr>（6 節）</summary><ol><li><a href="#はじめに">はじめに</a></li><li><a href="#なぜ通知が必要なのか">なぜ<wbr>「通知」が<wbr>必要なのか？</a></li><li><a href="#実現のアイデアと全体像">実現の<wbr>アイデアと<wbr>全体<wbr>像</a></li><li class="sub"><a href="#ステップ1通知コマンドの動作確認">ステップ1：通知コマンドの<wbr>動作確認</a></li><li class="sub"><a href="#ステップ2latex-workshop-の設定">ステップ2：LaTeX Workshop の<wbr>設定</a></li><li class="sub"><a href="#ステップ3レシピに通知ツールを組み込む">ステップ3：レシピに<wbr>通知ツールを<wbr>組み込む</a></li><li><a href="#おまけ通知音でさらに快適に">おまけ：通知音で<wbr>さらに<wbr>快適に</a></li><li><a href="#補足注意点">補足・注意点</a></li><li><a href="#まとめ">まとめ</a></li></ol></details><div class="prose"><p>※ 本記事は<wbr>2022年に<wbr>書いた<wbr>記事を<wbr>更新した<wbr>ものです．<wbr>少々<wbr>情報が<wbr>古いかもしれません．</p>
+<h1 id="はじめに">はじめに</h1>
+<p>LaTeX で<wbr>論文や<wbr>資料を<wbr>作成していると，<wbr>「ビルドが<wbr>終わるまで<wbr>何度も<wbr>画面を<wbr>確認してしまう…」<wbr>そんな<wbr>経験は<wbr>ありませんか？<br>
+特に，<wbr>図表や<wbr>数式が<wbr>多い<wbr>大規模な<wbr>プロジェクトでは，<wbr>ビルドに<wbr>数十秒〜数<wbr>分かかることも<wbr>珍しく<wbr>ありません．<br>
+本記事では，<strong>VSCode<wbr>（MacOS）の<wbr> LaTeX Workshop で<wbr>ビルド完了時に<wbr>自動で<wbr>通知を<wbr>出す方法</strong>を，<wbr>実用的な<wbr>観点から<wbr>丁寧に<wbr>解説します．</p>
+<blockquote>
+<p><strong>この<wbr>記事で<wbr>得られる<wbr>こと</strong></p>
+<ul>
+<li>ビルド完了を<wbr>見逃さず，<wbr>作業効率を<wbr>向上できる</li>
+<li>Mac の<wbr>通知センターを<wbr>活用した<wbr>スマートな<wbr>ワークフロー</li>
+<li>設定の<wbr>カスタマイズや<wbr>応用例も<wbr>紹介</li>
+</ul>
+</blockquote>
+<p><img alt="本記事の内容で通知を行った結果（右上）" loading="lazy" decoding="async" width="2880" height="1800" src="/_astro/notify_latex.PP0i0jnw_Z7uoWE.webp"><br>
+本記事の<wbr>内容で<wbr>通知を<wbr>行った<wbr>結果<wbr>（右上）</p>
+<hr>
+<h1 id="なぜ通知が必要なのか">なぜ<wbr>「通知」が<wbr>必要なのか？</h1>
+<p>LaTeX の<wbr>ビルドは，<wbr>ちょっとした<wbr>修正でも<wbr>意外と<wbr>時間が<wbr>かかります．<br>
+<wbr>その<wbr>間，<wbr>エディタや<wbr>ターミナルを<wbr>何度も<wbr>見に<wbr>行くのは<wbr>非効率ですよね．<br>
+通知を<wbr>活用すれば，</p>
+<ul>
+<li><strong>他の<wbr>作業に<wbr>集中できる</strong></li>
+<li><strong>ビルド完了を<wbr>確実に<wbr>キャッチできる</strong></li>
+<li><strong>エラー時の<wbr>アラートにも<wbr>応用可能</strong><br>
+と<wbr>いった<wbr>メリットが<wbr>あります．</li>
+</ul>
+<hr>
+<h1 id="実現のアイデアと全体像">実現の<wbr>アイデアと<wbr>全体<wbr>像</h1>
+<p>VSCode の<wbr> LaTeX Workshop には，<wbr>ビルド時に<wbr>任意の<wbr>コマンドを<wbr>実行できる<wbr>「ツール」<wbr>機能が<wbr>あります．<br>
+ここでは，<wbr>Mac 標準の<wbr> <code>osascript</code> コマンドを<wbr>使い，<wbr>ビルド完了時に<wbr>通知を<wbr>出す<wbr>仕組みを<wbr>組み込みます．</p>
+<hr>
+<h2 id="ステップ1通知コマンドの動作確認">ステップ1：通知コマンドの<wbr>動作確認</h2>
+<p>まずは<wbr>ターミナルで，<wbr>下記コマンドを<wbr>実行してみてください．</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">osascript</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'display notification "ビルドが完了しました！" with title "LaTeX Workshop"'</span></span></code></pre>
+<p>右上に<wbr>通知が<wbr>表示されれば<wbr>準備OKです．</p>
+<p><img alt="通知結果（右上）" loading="lazy" decoding="async" width="2880" height="1800" src="/_astro/notify_latex_2.Dn1kd3-i_ZVzlkC.webp"><br>
+通知結果<wbr>（右上）</p>
+<hr>
+<h2 id="ステップ2latex-workshop-の設定">ステップ2：LaTeX Workshop の<wbr>設定</h2>
+<p>VSCode の<wbr> <code>settings.json</code> に，<wbr>通知用ツールを<wbr>追加します．<br>
+<code>latex-workshop.latex.tools</code> に<wbr>以下の<wbr>設定を<wbr>追記してください．</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">"latex-workshop.latex.tools"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "name"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"notify"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6A737D;--shiki-dark:#6A737D">// 通知用のツール</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "command"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"osascript"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "args"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">      "-e"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">      "display notification </span><span style="color:#005CC5;--shiki-dark:#79B8FF">\"</span><span style="color:#032F62;--shiki-dark:#9ECBFF">TeXファイル（%DOCFILE_EXT%）のビルドが完了し，%OUTDIR% に保存されました！</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\"</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> with title </span><span style="color:#005CC5;--shiki-dark:#79B8FF">\"</span><span style="color:#032F62;--shiki-dark:#9ECBFF">LaTeX Workshop</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\"</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">  // ...他のツール設定</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span></code></pre>
+<blockquote>
+<p><strong>ポイント</strong></p>
+<ul>
+<li><code>name</code> は<wbr>分かりやすく<wbr> <code>notify</code> などに<wbr>しましょう．</li>
+<li><code>args</code> の<wbr>通知メッセージや<wbr>タイトルは<wbr>自由に<wbr>カスタマイズできます．</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="ステップ3レシピに通知ツールを組み込む">ステップ3：レシピに<wbr>通知ツールを<wbr>組み込む</h2>
+<p>ビルドレシピ<wbr>（<code>latex-workshop.latex.recipes</code>）に，<wbr>先ほど<wbr>定義した<wbr> <code>notify</code> ツールを<wbr>追加します．<br>
+通常の<wbr>ビルドツールの<wbr>後に<wbr> <code>notify</code> を<wbr>並べる<wbr>ことで，<wbr>ビルド完了時に<wbr>通知が<wbr>出ます．</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">"latex-workshop.latex.recipes"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "name"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"with-notify"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "tools"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">      "pdflatex"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6A737D;--shiki-dark:#6A737D">// 例：ビルド用ツール</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">      "notify"</span><span style="color:#6A737D;--shiki-dark:#6A737D">    // 通知用ツール</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">  // ...他のレシピ</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span></code></pre>
+<blockquote>
+<p><strong>Tips</strong></p>
+<ul>
+<li>既存の<wbr>レシピに<wbr> <code>notify</code> を<wbr>追加するだけでも<wbr>OKです．</li>
+<li>複数の<wbr>ビルドツールを<wbr>組み合わせる<wbr>場合も，<wbr>最後に<wbr> <code>notify</code> を<wbr>入れると<wbr>便利です．</li>
+</ul>
+</blockquote>
+<hr>
+<h1 id="おまけ通知音でさらに快適に">おまけ：通知音で<wbr>さらに<wbr>快適に</h1>
+<p>通知だけでなく，<wbr>音でも<wbr>ビルド完了を<wbr>知らせたい<wbr>場合は，<wbr>Mac 標準の<wbr> <code>afplay</code> コマンドを<wbr>使う<wbr>方法も<wbr>あります．</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">"latex-workshop.latex.tools"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  {</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "name"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bell"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "command"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"afplay"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    "args"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">      "/System/Library/Sounds/Hero.aiff"</span><span style="color:#6A737D;--shiki-dark:#6A737D"> // 任意の音声ファイル</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">  // ...他のツール設定</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span></code></pre>
+<p>レシピに<wbr> <code>bell</code> を<wbr>追加すれば，<wbr>ビルド完了時に<wbr>通知音が<wbr>鳴ります．</p>
+<hr>
+<h1 id="補足注意点">補足・注意点</h1>
+<ul>
+<li><strong>MacOS専用</strong><br>
+<code>osascript</code> や<wbr> <code>afplay</code> は<wbr> MacOS 固有の<wbr>コマンドです．<wbr>Windows や<wbr> Linux では<wbr>動作しません．</li>
+<li><strong>通知内容の<wbr>カスタマイズ</strong><br>
+メッセージや<wbr>タイトルは<wbr>自由に<wbr>編集できます．<wbr>用途に<wbr>応じて<wbr>工夫してください．</li>
+<li><strong>エラー通知への<wbr>応用</strong><br>
+ビルド失敗時にのみ<wbr>通知を<wbr>出す設定も<wbr>可能です．<wbr>詳細は<wbr> LaTeX Workshop の<wbr>公式ドキュメントを<wbr>参照してください．</li>
+</ul>
+<hr>
+<h1 id="まとめ">まとめ</h1>
+<p>LaTeX の<wbr>ビルド完了通知を<wbr>活用すれば，<wbr>作業効率が<wbr>大きく<wbr>向上します．<br>
+<wbr>「ビルド待ちの<wbr>ストレス」から<wbr>解放され，<wbr>より<wbr>快適な<wbr>執筆環境を<wbr>手に<wbr>入れてみませんか？</p></div></article><nav class="toc-side" aria-label="目次"><p>目次</p><ol><li><a href="#はじめに">はじめに</a></li><li><a href="#なぜ通知が必要なのか">なぜ<wbr>「通知」が<wbr>必要なのか？</a></li><li><a href="#実現のアイデアと全体像">実現の<wbr>アイデアと<wbr>全体<wbr>像</a></li><li class="sub"><a href="#ステップ1通知コマンドの動作確認">ステップ1：通知コマンドの<wbr>動作確認</a></li><li class="sub"><a href="#ステップ2latex-workshop-の設定">ステップ2：LaTeX Workshop の<wbr>設定</a></li><li class="sub"><a href="#ステップ3レシピに通知ツールを組み込む">ステップ3：レシピに<wbr>通知ツールを<wbr>組み込む</a></li><li><a href="#おまけ通知音でさらに快適に">おまけ：通知音で<wbr>さらに<wbr>快適に</a></li><li><a href="#補足注意点">補足・注意点</a></li><li><a href="#まとめ">まとめ</a></li></ol></nav></div><script type="module">var e=[...document.querySelectorAll(`.toc-side a`)],t=e.map(e=>document.getElementById(decodeURIComponent(e.hash.slice(1)))).filter(e=>!!e),n=!1,r=()=>{n=!1;let r=innerHeight/4,i=-1;t.forEach((e,t)=>{e.getBoundingClientRect().top<=r&&(i=t)}),e.forEach((e,t)=>e.toggleAttribute(`aria-current`,t===i))};addEventListener(`scroll`,()=>{n||(n=!0,requestAnimationFrame(r))},{passive:!0}),r();for(let e of document.querySelectorAll(`.toc-top a`))e.addEventListener(`click`,()=>e.closest(`details`)?.removeAttribute(`open`));</script><footer lang="en" style="border-top: 1px solid var(--border)"><div style="max-width: 1120px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 32px) 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 15px; color: var(--muted)"><a href="/hobbies/" style="color: var(--link)">Hobbies</a><a href="https://x.com/nov_sin_k" style="color: var(--link)">X (@nov_sin_k)</a><a href="https://annict.com/@Nov" style="color: var(--link)">Annict</a></div></footer><script>
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  });
+  // CMS にログインしたブラウザでだけ編集のリンクを出す。ログイン情報があるかだけを見て、中身は読まない
+  try { if (localStorage.getItem('sveltia-cms.user')) for (const a of document.querySelectorAll('.cms-edit')) a.hidden = false; } catch {}
+</script></body></html>

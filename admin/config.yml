@@ -1,0 +1,312 @@
+# Sveltia CMS の設定。ログインは「GitHub でサインイン」。GitHub App（furunov-site-cms）と、
+# Cloudflare Workers の中継（cms-auth/、furunov-cms-auth.furunov.workers.dev）を通る。
+# 保存すると v4 にコミットされ、Actions がビルドして公開する。
+#
+# 書き方の決めごと（編集しやすくするため）
+# - 欄の名前は短くし、説明は hint（欄の下の注記）に書く
+# - 一覧には summary で中身の要約を出し、長い一覧は畳んでおく（collapsed）
+# - 毎日の取得で入る値は readonly にして、誤って書き換えないようにする
+# - JSON のデータはプレビューが役に立たないので、プレビューの欄を出さない（editor.preview: false）
+backend:
+  name: github
+  # ソースの非公開のリポジトリ。公開の FuruNov/FuruNov.github.io は組み立てた HTML だけを置く
+  repo: FuruNov/site
+  branch: v4
+  base_url: https://furunov-cms-auth.furunov.workers.dev
+
+# ライブの写真などは public/img に置く
+media_folder: public/img
+public_folder: /img
+
+collections:
+  - name: blog
+    label: ブログ
+    label_singular: 記事
+    icon: edit_note
+    description: 記事は Markdown で書く。数式は $…$ と $$…$$
+    folder: src/content/blog
+    create: true
+    # URL は /blog/<ファイル名>/。Quartz の頃の記事と同じく英数字のファイル名にする
+    slug: "{{fields.slug}}"
+    identifier_field: title
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    # 記事の画像は記事と同じ場所の assets/ に置く
+    media_folder: assets
+    public_folder: ./assets
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - { name: slug, label: URL の名前, widget: string, hint: "英数字と _ だけ。/blog/この名前/ になる。例: block_sparse_intro" }
+      - { name: date, label: 公開日, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: tags, label: タグ, widget: list, required: false }
+      - { name: description, label: 説明, widget: text, required: false, hint: 検索結果やリンクの共有で出る 1〜2 文 }
+      - { name: thumbnail, label: サムネイル, widget: image, required: false, hint: ブログの一覧に出す画像。空なら、タグから決めた図か分野の名前を出す }
+      - { name: ogMath, label: カードの数式, widget: string, required: false, hint: "リンクを貼ったときのカードに出す数式（$ は付けない）。空なら本文の最初の $…$ を出す" }
+      - { name: draft, label: 下書き, widget: boolean, default: false, hint: オンの間は公開しない }
+      - { name: written, label: 書いた年, widget: number, value_type: int, required: false, hint: 移す前に別の場所で書いた記事だけ。一覧ではこの年を出す }
+      - { name: body, label: 本文, widget: markdown }
+
+  - divider: true
+
+  - name: research
+    label: 研究
+    icon: school
+    description: プロフィール・業績・CV
+    format: json
+    editor: { preview: false }
+    files:
+      - name: publications
+        label: 業績
+        icon: article
+        file: src/data/publications.json
+        fields:
+          - name: items
+            label: 論文
+            label_singular: 論文
+            widget: list
+            root: true
+            add_to_top: true
+            summary: "{{year}}　{{title}}"
+            hint: 予稿のあるものだけ。予稿のない発表は CV の Talks に書く
+            fields:
+              - { name: title, label: タイトル, widget: string }
+              - { name: authors, label: 著者, widget: string, hint: "T. Furuhashi から始める。例: T. Furuhashi, H. Hontani, T. Yokota" }
+              - { name: venue, label: 掲載先, widget: string, hint: "例: The 40th Signal Processing Symposium (SIPS 2025)" }
+              - { name: year, label: 年, widget: number, value_type: int }
+              - { name: kind, label: 種類, widget: select, options: [{ label: 国際会議, value: conf }, { label: 国内会議, value: dom }, { label: プレプリント, value: pre }] }
+              - { name: shape, label: 図の形, widget: select, options: [{ label: 要素ごとのスパース性, value: sparse }, { label: ブロックスパース性, value: block }], hint: 一覧の左に出す小さな図 }
+              - { name: featured, label: プロフィールに出す, widget: boolean, default: false, required: false }
+              - name: links
+                label: リンク
+                label_singular: リンク
+                widget: list
+                required: false
+                summary: "{{label}}"
+                fields:
+                  - { name: label, label: 表示, widget: string, hint: "例: arXiv、DOI、BibTeX" }
+                  - { name: href, label: URL, widget: string }
+
+      - name: cv
+        label: CV
+        icon: badge
+        file: src/data/cv.json
+        fields:
+          - name: sections
+            label: 見出し
+            label_singular: 見出し
+            widget: list
+            root: true
+            summary: "{{label}}"
+            fields:
+              - { name: label, label: 見出し, widget: string, hint: "例: Education、Talks" }
+              - name: items
+                label: 項目
+                label_singular: 項目
+                widget: list
+                add_to_top: true
+                summary: "{{when}}　{{what}}"
+                fields:
+                  - { name: when, label: 年月, widget: string, hint: "例: 2025.04 –、2024.10 – 2024.12" }
+                  - { name: what, label: 内容, widget: string }
+                  - { name: note, label: 補足, widget: string, required: false, hint: Oral・Poster、研究室名など }
+                  - { name: url, label: リンク, widget: string, required: false }
+
+      - name: profile
+        label: プロフィールの文章
+        icon: person
+        file: src/data/profile.json
+        fields:
+          - name: ja
+            label: 日本語
+            widget: object
+            fields: &profileFields
+              - { name: about, label: 自己紹介, widget: text }
+              - { name: aff1a, label: 所属 1 の身分, widget: string, hint: "例: 博士後期課程" }
+              - { name: aff1b, label: 所属 1 の組織, widget: string }
+              - { name: aff1c, label: 所属 1 の研究室, widget: string }
+              - { name: aff2a, label: 所属 2 の身分, widget: string }
+              - { name: aff2b, label: 所属 2 の組織, widget: string }
+              - { name: aff2c, label: 所属 2 のチーム, widget: string }
+              - { name: th1, label: テーマ 1, widget: string }
+              - { name: th1n, label: テーマ 1 の説明, widget: string }
+              - { name: th2, label: テーマ 2, widget: string }
+              - { name: th2n, label: テーマ 2 の説明, widget: string }
+              - { name: th3, label: テーマ 3, widget: string }
+              - { name: th3n, label: テーマ 3 の説明, widget: string }
+          - { name: en, label: 英語, widget: object, collapsed: true, fields: *profileFields }
+
+  - name: hobbies
+    label: 趣味
+    icon: favorite
+    description: Hobbies のページ
+    format: json
+    editor: { preview: false }
+    files:
+      - name: lives
+        label: ライブ・同人誌即売会
+        icon: stadium
+        file: src/data/lives.json
+        fields:
+          - name: lives
+            label: ライブ・コンサート
+            label_singular: 公演
+            widget: list
+            add_to_top: true
+            collapsed: true
+            summary: "{{date}}　{{title}}（{{where}}）"
+            thumbnail: photo
+            fields:
+              - { name: date, label: 日付, widget: datetime, time_format: false, format: YYYY-MM-DD }
+              - { name: title, label: 公演名, widget: string }
+              - { name: where, label: 見た場所, widget: select, options: [現地, 鑑賞会, 全日の鑑賞会, 配信] }
+              - { name: venue, label: 会場, widget: string, required: false }
+              - { name: photo, label: 写真, widget: image, required: false, hint: 人と座席が写っていないもの。公式の画像なら URL を入れてもよい }
+              - { name: alt, label: 写真の説明, widget: string, required: false, hint: "画像が読めない人のための説明。例: 公式のキービジュアル" }
+              - { name: photoPos, label: 写真の切り抜き位置, widget: select, options: [center, left, right], required: false, hint: 横長の画像で人物が端にあるときに選ぶ }
+              - { name: link, label: 公式ページ, widget: string, required: false, hint: 公演名を押したときに開く URL }
+          - name: fairs
+            label: 同人誌即売会
+            label_singular: 即売会
+            widget: list
+            add_to_top: true
+            collapsed: true
+            summary: "{{date}}　{{title}}"
+            fields:
+              - { name: date, label: 日付, widget: datetime, time_format: false, format: YYYY-MM-DD }
+              - { name: title, label: 名前, widget: string }
+              - { name: note, label: 補足, widget: string, hint: "例: 学園アイドルマスターの同人誌即売会" }
+              - { name: photo, label: 写真, widget: image, required: false, hint: 公式の画像（カタログの表紙など）の URL }
+              - { name: alt, label: 写真の説明, widget: string, required: false }
+              - { name: photoPos, label: 写真の切り抜き位置, widget: select, options: [center, left, right], required: false }
+              - { name: link, label: 公式ページ, widget: string, required: false, hint: 名前を押したときに開く URL }
+          - name: contributions
+            label: 寄稿
+            label_singular: 寄稿
+            widget: list
+            add_to_top: true
+            collapsed: true
+            summary: "{{date}}　{{title}}"
+            fields:
+              - { name: date, label: 頒布日, widget: datetime, time_format: false, format: YYYY-MM-DD }
+              - { name: title, label: 書名, widget: string }
+              - { name: note, label: 補足, widget: string, hint: "例: スパース正則化の解説" }
+              - { name: event, label: 頒布した即売会, widget: string, required: false }
+              - { name: link, label: 頒布ページ, widget: string, required: false, hint: 書名を押したときに開く URL }
+              - { name: pdf, label: 原稿の PDF, widget: file, required: false, media_folder: /public/files, public_folder: /files, hint: 3〜5 MB に圧縮してからアップロードする }
+
+      - name: games
+        label: ゲーム
+        icon: sports_esports
+        file: src/data/games.json
+        fields:
+          - name: favorites
+            label: 好きなゲーム
+            label_singular: ゲーム
+            widget: list
+            summary: "{{title}}"
+            hint: 上から順に Hobbies のトップの棚に出る（6 本まで）
+            fields:
+              - { name: title, label: タイトル, widget: string }
+              - { name: platform, label: 機種, widget: string, required: false, hint: "例: Switch、PC" }
+              - { name: rating, label: PULSE の評価, widget: string, hint: "例: 4.8" }
+              - { name: pv, label: PV, widget: string, hint: "YouTube の動画 ID（watch?v= の後ろの 11 文字）" }
+          - name: played
+            label: 遊んだゲーム
+            label_singular: ゲーム
+            widget: list
+            add_to_top: true
+            collapsed: true
+            summary: "{{title}}（{{when}}）"
+            hint: 新しい順
+            fields:
+              - { name: title, label: タイトル, widget: string }
+              - { name: platform, label: 機種, widget: string, required: false, hint: "例: Switch、PC" }
+              - { name: rating, label: PULSE の評価, widget: string, hint: "例: 4.8" }
+              - { name: when, label: 遊んだ時期, widget: string, hint: "遊んだ年かプレイ時間。例: 2026.02、250 時間" }
+          - { name: playedTotal, label: 遊んだゲームの総数, widget: number, value_type: int }
+
+      - name: anime-favorites
+        label: 好きなアニメ
+        icon: movie
+        file: src/data/anime-favorites.json
+        fields:
+          - name: items
+            label: シリーズ
+            label_singular: シリーズ
+            widget: list
+            root: true
+            summary: "{{title}}（{{season}}）"
+            fields:
+              - { name: title, label: シリーズ名, widget: string }
+              - { name: season, label: 最初の放送, widget: string, hint: "例: 2021 年春" }
+              - { name: works, label: 作品数, widget: number, value_type: int, hint: 好きなアニメの作品数の合計に使う }
+              - { name: pv, label: PV, widget: string, hint: "YouTube の動画 ID（watch?v= の後ろの 11 文字）" }
+
+      - name: anime-great
+        label: 太字にするアニメ
+        icon: format_bold
+        file: src/data/anime-great.json
+        fields:
+          - { name: items, label: 作品名, widget: list, root: true, hint: Annict のコレクション「圧倒的に好評」の作品。クールごとの一覧で太字にする。名前は Annict の表記どおりに }
+
+      - name: songs
+        label: 好きな曲
+        icon: music_note
+        file: src/data/songs.json
+        fields:
+          - name: items
+            label: 曲
+            label_singular: 曲
+            widget: list
+            root: true
+            allow_add: false
+            allow_reorder: false
+            collapsed: true
+            summary: "{{title}} / {{artist}}"
+            hint: 曲の追加と並べ替えは YouTube のプレイリストで行う（毎日取得する）。ここでは曲名・歌い手・MV を直す
+            fields:
+              - { name: title, label: 曲名, widget: string }
+              - { name: artist, label: 歌い手, widget: string }
+              - { name: mv, label: 公式 MV, widget: string, required: false, hint: 表示に使う YouTube の動画 ID。空ならプレイリストの動画 }
+              - { name: videoId, label: プレイリストの動画, widget: string, readonly: true }
+
+      - name: game-songs
+        label: ゲーム音楽（YouTube）
+        icon: queue_music
+        file: src/data/game-songs.json
+        fields:
+          - name: items
+            label: 曲
+            label_singular: 曲
+            widget: list
+            root: true
+            allow_add: false
+            allow_reorder: false
+            collapsed: true
+            summary: "{{title}}（{{album}}）"
+            hint: 曲の追加は YouTube のプレイリストで行う（毎日取得する）。作品は発売の古い順に並ぶ
+            fields:
+              - { name: title, label: 曲名, widget: string }
+              - { name: album, label: 収録アルバム, widget: string, hint: 「〜」や英語の副題より前を作品名にする }
+              - { name: released, label: 発売日, widget: string, required: false, readonly: true }
+              - { name: videoId, label: 動画, widget: string, readonly: true }
+
+      - name: game-songs-spotify
+        label: ゲーム音楽（Spotify）
+        icon: library_music
+        file: src/data/game-songs-spotify.json
+        fields:
+          - name: items
+            label: 曲
+            label_singular: 曲
+            widget: list
+            root: true
+            summary: "{{title}}（{{album}}）"
+            hint: YouTube に無い曲だけ。URL を入れて保存すると、曲名・収録アルバム・発売日・ジャケットは翌朝の取得で入る
+            fields:
+              - { name: url, label: Spotify の URL, widget: string, hint: 曲の「シェア」→「曲のリンクをコピー」 }
+              - { name: work, label: 作品名, widget: string, required: false, hint: 空なら収録アルバム名から作る。まとめ方を変えたいときだけ入れる }
+              - { name: title, label: 曲名, widget: string, required: false }
+              - { name: album, label: 収録アルバム, widget: string, required: false }
+              - { name: released, label: 発売日, widget: string, required: false, readonly: true }
+              - { name: image, label: ジャケット, widget: string, required: false, readonly: true }

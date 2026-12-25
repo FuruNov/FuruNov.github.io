@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tectonic で日本語 LaTeX 環境構築 | 古橋 敬信</title><meta name="description" content="※ 本記事は2022年に書いた記事を更新したものです．少々情報が古いかもしれません． Tectonic は Rust 製のモダンな LaTeX 組版エンジンです XeTeX と TexLive を元にして作られています ▼ 公式サイト The Tectonic Typesetting System …"><meta property="og:title" content="Tectonic で日本語 LaTeX 環境構築 | 古橋 敬信"><meta property="og:description" content="※ 本記事は2022年に書いた記事を更新したものです．少々情報が古いかもしれません． Tectonic は Rust 製のモダンな LaTeX 組版エンジンです XeTeX と TexLive を元にして作られています ▼ 公式サイト The Tectonic Typesetting System …"><meta property="og:type" content="article"><meta property="og:url" content="https://furunov.github.io/blog/build_tectonic/"><meta property="og:site_name" content="古橋 敬信 / Takanobu Furuhashi"><meta property="og:locale" content="ja_JP"><meta property="og:image" content="https://furunov.github.io/og/blog-build_tectonic-5fdd94a19a.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@furu_nov"><link rel="icon" href="/favicon.png" type="image/png"><link rel="sitemap" href="/sitemap-index.xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet"><link rel="alternate" type="application/rss+xml" title="Blog" href="/rss.xml"><!-- Quartz の頃から使っている Google アナリティクスのタグを引き継ぐ --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DL7EDZTE63"></script><script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "G-DL7EDZTE63");</script><!-- 描画の前にテーマを決めて、ライトからダークへのちらつきを防ぐ --><script>
+  (() => {
+    const saved = localStorage.getItem('theme');
+    const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+  })();
+</script><link rel="stylesheet" href="/_astro/Base.BG95_DLc.css"><link rel="stylesheet" href="/_astro/og.BNLSuGWh.css"></head><body><header style="background: var(--surface); border-bottom: 1px solid var(--border)"><!-- スマートフォンの幅では、名前とテーマのボタンを 1 行目、リンクを 2 行目に置く（site.css の .site-nav）。
+     リンクの行は折り返さずに横へずらせるようにする。折り返すと高さが 2 倍近くになるため --><nav lang="en" class="site-nav"><a href="/" class="site-name">Takanobu Furuhashi</a><div class="site-links"><a href="/">About</a><a href="/publications/">Publications</a><a href="/blog/" aria-current="page">Blog</a><a href="/cv/">CV</a></div><button type="button" id="theme-toggle" aria-label="Switch theme"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button></nav></header><div class="post-page has-toc"><article style="display: flex; flex-direction: column; gap: 24px; min-width: 0"><div style="display: flex; flex-direction: column; gap: 14px"><div class="cms-head"><h1 style="margin: 0; font-size: 34px; font-weight: 700; line-height: 1.4; font-feature-settings: 'palt'">Tectonic で日本語 LaTeX 環境構築</h1><a class="cms-edit" hidden href="/admin/#/collections/blog/entries/build_tectonic"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg>編集</a></div><p style="margin: 0; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span>2025年6月20日</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><a class="tag" href="/blog/tags/LaTeX/">LaTeX</a><a class="tag" href="/blog/tags/Tectonic/">Tectonic</a></span></p></div><details class="toc-top"><summary>目次</summary><ol><li><a href="#はじめに">はじめに</a></li><li><a href="#メリット">メリット</a></li><li class="sub"><a href="#texlive">TexLive</a></li><li><a href="#インストール">インストール</a></li><li><a href="#文書作成--pdf-作成まで">文書作成 → PDF 作成まで</a></li><li><a href="#日本語表示への対応">日本語表示への<wbr>対応</a></li><li><a href="#まとめ">まとめ</a></li></ol></details><div class="prose"><p>※ 本記事は<wbr>2022年に<wbr>書いた<wbr>記事を<wbr>更新した<wbr>ものです．<wbr>少々<wbr>情報が<wbr>古いかもしれません．</p>
+<h1 id="はじめに">はじめに</h1>
+<p>Tectonic は<wbr> Rust 製の<wbr>モダンな<wbr> LaTeX 組版エンジンです<br>
+XeTeX と<wbr> TexLive を<wbr>元に<wbr>して<wbr>作られています</p>
+<p>▼ 公式サイト</p>
+<p><a href="https://tectonic-typesetting.github.io/en-US/">The Tectonic Typesetting System</a></p>
+<h1 id="メリット">メリット</h1>
+<ol>
+<li>
+<p><code>\usepackage</code> で<wbr>指定した<wbr>パッケージを<wbr>自動で<wbr>インストール<br>
+▲ <strong>ファイルサイズが<wbr>巨大</strong>な<wbr> TexLive Full<wbr>（下記補足）の<wbr>インストールが<wbr>不要</p>
+</li>
+<li>
+<p>文書の<wbr>ビルド<wbr>（PDF作成）が<wbr>容易<br>
+▲ わずか<wbr>数行の<wbr>コマンドで<wbr>ビルド可能</p>
+</li>
+</ol>
+<h2 id="texlive">TexLive</h2>
+<p><strong>ローカル環境で<wbr> LaTeX を<wbr>動かすための<wbr>ファイル群</strong><br>
+<wbr>これの<wbr>おかげで<strong>環境構築に<wbr>苦労する</strong>こともしばしば．．．<br>
+また，<wbr>パッケージを<wbr>不自由なく<wbr>使う<wbr>ためには，<strong>巨大<wbr>（数GB程度？）</strong>な<wbr> TexLive Full を<wbr>インストールする<wbr>必要が<wbr>あり，<strong>インストールに<wbr>とても<wbr>時間が<wbr>かかる</strong></p>
+<h1 id="インストール">インストール</h1>
+<p>以下の<wbr>コマンドを<wbr>ターミナル上で<wbr>実行すると<wbr>インストールできます</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">curl</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --proto</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '=https'</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --tlsv1.2</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -fsSL</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> https://drop-sh.fullyjustified.net</span><span style="color:#D73A49;--shiki-dark:#F97583"> |</span><span style="color:#6F42C1;--shiki-dark:#B392F0">sh</span></span></code></pre>
+<p>次に<wbr> <code>tectonic -h</code> と<wbr>打って<wbr> Tectonic の<wbr>ヘルプが<wbr>出れば<wbr>インストール成功です</p>
+<p>▼ ドキュメント</p>
+<p>brew や<wbr> cargo を<wbr>用いた<wbr>インストール方法も<wbr>記載されている<br>
+<a href="https://tectonic-typesetting.github.io/book/latest/installation/index.html">The Tectonic Typesetting System</a></p>
+<h1 id="文書作成--pdf-作成まで">文書作成 → PDF 作成まで</h1>
+<p>コマンドを<wbr>ターミナル上で<wbr>いくつか<wbr>実行するのみで<wbr>完了です<br>
+▼ ビルドに<wbr>用いる<wbr>ファイル群を<wbr>作成する<wbr>コマンド</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">tectonic</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -X</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> new</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> myfirstdoc</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="txt"><code><span class="line"><span>./</span></span>
+<span class="line"><span>├── src/</span></span>
+<span class="line"><span>│  ├── _postamble.tex （本文の後に記述）</span></span>
+<span class="line"><span>│  ├── _preamble.tex （本文の前に記述）</span></span>
+<span class="line"><span>│  └── index.tex （本文）</span></span>
+<span class="line"><span>└── Tectonic.toml （設定ファイル）</span></span></code></pre>
+<p>▼ ビルドを<wbr>行う<wbr>コマンド</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">tectonic</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -X</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> build</span><span style="color:#6A737D;--shiki-dark:#6A737D"> # cd myfirstdoc/src などで src ディレクトリへ移動してから実行</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="txt"><code><span class="line"><span></span></span>
+<span class="line"><span>./</span></span>
+<span class="line"><span>├── build/</span></span>
+<span class="line"><span>│  └── default/</span></span>
+<span class="line"><span>│     └── default.pdf （生成物）</span></span>
+<span class="line"><span>├── src/</span></span>
+<span class="line"><span>│  ├── _postamble.tex</span></span>
+<span class="line"><span>│  ├──_preamble.tex</span></span>
+<span class="line"><span>│  └── index.tex</span></span>
+<span class="line"><span>└── Tectonic.toml</span></span>
+<span class="line"><span></span></span></code></pre>
+<p>▼ ドキュメント</p>
+<p><a href="https://tectonic-typesetting.github.io/book/latest/getting-started/first-document.html">The Tectonic Typesetting System</a></p>
+<h1 id="日本語表示への対応">日本語表示への<wbr>対応</h1>
+<p><code>_preamble.tex</code> の<wbr> <code>\documentclass</code> を<wbr>以下の<wbr>通りに<wbr>書き換えた<wbr>上で<wbr>ビルドしてください<br>
+．．．以上！！！</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="latex"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">\documentclass</span><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    xelatex,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ja=standard,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">]{</span><span style="color:#005CC5;--shiki-dark:#79B8FF">bxjsarticle</span><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<h1 id="まとめ">まとめ</h1>
+<p>以上で<wbr> Tectonic を<wbr>用いた<wbr>日本語 LaTeX 環境の<wbr>構築は<wbr>終了です<br>
+TexLive と<wbr>違って<wbr>一瞬で<wbr>終わるので<wbr>楽ちんですね</p></div></article><nav class="toc-side" aria-label="目次"><p>目次</p><ol><li><a href="#はじめに">はじめに</a></li><li><a href="#メリット">メリット</a></li><li class="sub"><a href="#texlive">TexLive</a></li><li><a href="#インストール">インストール</a></li><li><a href="#文書作成--pdf-作成まで">文書作成 → PDF 作成まで</a></li><li><a href="#日本語表示への対応">日本語表示への<wbr>対応</a></li><li><a href="#まとめ">まとめ</a></li></ol></nav></div><script type="module" src="/_astro/_slug_.astro_astro_type_script_index_0_lang.DBUO8Cfx.js"></script><footer lang="en" style="border-top: 1px solid var(--border)"><div style="max-width: 1120px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 32px) 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 15px; color: var(--muted)"><a href="/hobbies/" style="color: var(--link)">Hobbies</a><a href="/works/" style="color: var(--link)">Works</a><a href="https://x.com/nov_sin_k" style="color: var(--link)">X (@nov_sin_k)</a><a href="https://annict.com/@Nov" style="color: var(--link)">Annict</a></div></footer><script>
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  });
+  // CMS にログインしたブラウザでだけ編集のリンクを出す。ログイン情報があるかだけを見て、中身は読まない
+  try { if (localStorage.getItem('sveltia-cms.user')) for (const a of document.querySelectorAll('.cms-edit')) a.hidden = false; } catch {}
+</script></body></html>
